@@ -27,6 +27,7 @@
     verde: { name: 'Verde Tóxico', c: '#3dff9a' }, vermelho: { name: 'Vermelho Fúria', c: '#ff3d5e' }, dourado: { name: 'Dourado Real', c: '#ffc33d' },
     branco: { name: 'Branco Astral', c: '#eaf2ff' }, sombra: { name: 'Sombra Pura', c: '#6b3dff' }
   };
+  if (window.PB_SEASON) window.PB_SEASON.registerAuras(AURAS); // auras exclusivas das temporadas
   const RANK_AURA = { D: 'roxo', C: 'ciano', B: 'vermelho', A: 'dourado', S: 'branco' };
 
   // ---------- MEDALHAS ----------
@@ -40,6 +41,7 @@
     { id: 'mission', name: 'Missões diárias 100%', icon: '✅', th: [10, 50, 150, 365], u: ' dias', title: 'Disciplina Absoluta' },
     { id: 'water', name: 'Metas de água', icon: '💧', th: [10, 60, 180, 365], u: ' dias', title: 'Lorde da Hidratação' },
     { id: 'sleep', name: 'Noites de 7h+', icon: '😴', th: [10, 60, 180, 365], u: ' noites', title: 'Mestre do Descanso' },
+    { id: 'boss', name: 'Bosses derrotados', icon: '🐲', th: [1, 3, 6, 12], u: '', title: 'Caçador de Bosses' },
     { id: 'bench', name: 'Supino reto (1RM est.)', icon: '🦾', th: [80, 100, 120, 140], u: ' kg', max: true, title: 'Peito de Aço' }
   ];
   function medalEvents(log, prs) {
@@ -53,6 +55,7 @@
       if (e) e.log.forEach(l => { if (l.done && !l.warm) { const v = P.e1rm(+l.w || 0, +l.r || 0); if (v > bench) { bench = v; ev.bench.push({ k: s.date, n: v }); } } });
     });
     prs.forEach(p => ev.pr.push({ k: p.k, n: 1 }));
+    ev.boss = window.PB_SEASON ? window.PB_SEASON.bossWins().map(b => ({ k: b.k, n: 1 })) : [];
     log.forEach(x => { if (x.txt === 'Semana perfeita') ev.perfect.push({ k: x.k, n: 1 }); });
     let run = 0, best = 0;
     eachDay(k => {
@@ -129,7 +132,7 @@
   // ---------- BAÚS ----------
   function chestReward(lv) {
     const r = rng('chest' + lv), rare = lv % 5 === 0;
-    const locked = Object.keys(AURAS).filter(a => !S().auras.includes(a) && !Object.values(RANK_AURA).includes(a));
+    const locked = Object.keys(AURAS).filter(a => !S().auras.includes(a) && !Object.values(RANK_AURA).includes(a) && !AURAS[a].season);
     if (rare) return locked.length ? { type: 'aura', id: locked[Math.floor(r() * locked.length)] } : { type: 'potion', n: 2 };
     const x = r();
     if (x < .15 && locked.length) return { type: 'aura', id: locked[Math.floor(r() * locked.length)] };
@@ -149,7 +152,7 @@
   const basePotionsLeft = P.potionsLeft;
   P.potionsLeft = function (k = P.today()) {
     ensure();
-    const bonus = Object.values(S().chests).reduce((a, r) => a + (r.type === 'potion' ? r.n : 0), 0);
+    const bonus = Object.values(S().chests).reduce((a, r) => a + (r.type === 'potion' ? r.n : 0), 0) + (window.PB_SEASON ? window.PB_SEASON.potionBonus() : 0);
     const byMonth = {}; Object.keys(S().days).forEach(d => { if (S().days[d].potion) byMonth[d.slice(0, 7)] = (byMonth[d.slice(0, 7)] || 0) + 1; });
     const extraUsed = Object.values(byMonth).reduce((a, n) => a + Math.max(0, n - 2), 0);
     return basePotionsLeft(k) + Math.max(0, bonus - extraUsed);
@@ -180,6 +183,8 @@
       const passed = new Set();
       Object.keys(EXAMS).forEach(L => { const e = examProgress(L, prs); if (e && e.passed) { passed.add(L); add(e.passed, 500, 'Exame de Rank ' + L + ' aprovado'); } });
       ctx.passed = passed;
+      // temporadas: bônus do passe e Boss
+      if (window.PB_SEASON) window.PB_SEASON.extend(add);
       // baús (XP)
       Object.keys(S().chests).forEach(lv => { const r = S().chests[lv]; if (r.type === 'xp') add(r.k, r.n, 'Baú do nível ' + lv); });
     },
@@ -199,11 +204,12 @@
     const L = Math.floor((c.rankIdx || 0) / 3);
     Object.keys(RT).forEach((r, i) => out.push({ id: 'rank' + r, name: RT[r], how: 'Alcançar o Rank ' + r, ok: L >= i + 1 }));
     (c.medals || []).forEach(m => out.push({ id: 'm_' + m.id, name: m.title, how: 'Medalha de Ouro · ' + m.name, ok: m.tier >= 2 }));
+    if (window.PB_SEASON) window.PB_SEASON.titleList().forEach(t => out.push(t));
     out[0].ok = true;
     return out;
   }
   function auraList(c) {
-    const L = Math.floor((c.rankIdx || 0) / 3), have = new Set(S().auras);
+    const L = Math.floor((c.rankIdx || 0) / 3), have = new Set(S().auras.concat(window.PB_SEASON ? window.PB_SEASON.ownedAuras() : []));
     Object.keys(RANK_AURA).forEach((r, i) => { if (L >= i + 1) have.add(RANK_AURA[r]); });
     return Object.keys(AURAS).map(id => Object.assign({ id, ok: have.has(id), how: Object.keys(RANK_AURA).find(r => RANK_AURA[r] === id) ? 'Rank ' + Object.keys(RANK_AURA).find(r => RANK_AURA[r] === id) : 'Baús de nível' }, AURAS[id]));
   }

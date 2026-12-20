@@ -1,6 +1,6 @@
 /* PB SYSTEM — interface */
 (function () {
-  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS, CL = window.PB_CLOUD, F = window.PB_PHASE;
+  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS, CL = window.PB_CLOUD, F = window.PB_PHASE, Z = window.PB_SEASON;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
@@ -47,7 +47,9 @@
   // ---------- XP / level-up ----------
   function commit(silent) {
     P.save();
-    const c = P.compute();
+    let c = P.compute();
+    const nt = Z.update(c);
+    if (nt.length) { if (nt.some(r => r.type === 'xp')) c = P.compute(); passToast(nt); }
     if (lastC && !silent) {
       const diff = c.total - lastC.total;
       if (diff > 0) toast('+' + diff + ' XP', '', '[XP]');
@@ -60,6 +62,10 @@
     else if (c.level < S().seen.level) { S().seen.level = c.level; P.save(); toast('Você caiu para o nível ' + c.level + '. Recupere-se, Caçador.', 'red', '[ALERTA]'); }
     lastC = c;
     return c;
+  }
+  function passToast(nt) {
+    const top = nt[nt.length - 1];
+    setTimeout(() => toast('Marco ' + top.t + ' do passe alcançado' + (nt.length > 1 ? ' (+' + (nt.length - 1) + ' antes)' : '') + ': ' + top.icon + ' ' + esc(top.name), 'gold', '[PASSE]'), 450);
   }
   function levelUp(c) {
     const o = document.createElement('div');
@@ -110,7 +116,8 @@
   function meAv() {
     const a = S().profile.avatar, n = (S().profile.name || '?').trim();
     const ini = esc(n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
-    return '<label class="av me' + (a ? '' : ' empty') + '"' + (a ? ' style="background-image:url(' + a + ')"' : '') + '>' + (a ? '' : ini + '<i>📷</i>') +
+    const fc = Z.frameColor(), fst = fc ? 'border:2.5px solid ' + fc + ';box-shadow:0 0 12px ' + fc + '99;' : '';
+    return '<label class="av me' + (a ? '' : ' empty') + '" style="' + fst + (a ? 'background-image:url(' + a + ')' : '') + '">' + (a ? '' : ini + '<i>📷</i>') +
       '<input type="file" accept="image/*" hidden onchange="A.setAvatar(this)"></label>';
   }
   function setAvatar(inp) {
@@ -140,7 +147,7 @@
     const pct = Math.round(c.into / c.need * 100);
     const done = w && P.sessionsOn(k).some(P.sessComplete);
     return '<div class="scr">' +
-      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
+      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + (Z.emblem() ? ' ' + Z.emblem() : '') + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
       '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
       sysMsg(k) + phaseBanner() +
       (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
@@ -149,6 +156,7 @@
       '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
       '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn white">✓ Concluída</span>' : '<button class="btn white" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn white" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
       '<div class="pbsay" onclick="A.chat()"><div class="av sm"></div><div class="grow"><b>PB</b>' + esc(Y.pbLine(c)) + '</div><span class="mut" style="font-size:18px">💬</span></div>' +
+      seasonCard(c) +
       (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
       examBanner(c) +
       (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
@@ -499,6 +507,7 @@
       '<button class="menu-i" onclick="A.shortcut()"><span>⌚</span><span>Atalho do iPhone (band)</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.report()"><span>📊</span><span>Relatório semanal</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.season()"><span>🏆</span><span>Temporada e passe</span><span>' + (Z.current() ? 'T' + Z.current() + ' · ' + Z.tierOf(Z.current()) + '/30' : 'em breve') + '</span></button>' +
       '<button class="menu-i" onclick="A.phase()"><span>' + F.PHASES[F.ensure().cur].icon + '</span><span>Fase atual · ' + esc(F.label()) + '</span><span>' + F.PHASES[F.ensure().cur].short + '</span></button>' +
       '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.loads()"><span>🏋️</span><span>Cargas iniciais</span><span>›</span></button>' +
@@ -512,6 +521,70 @@
     if (i >= 0) a.splice(i, 1); else a.push(ws);
     commit(true); render(); toast(i >= 0 ? 'Deload desativado.' : 'Deload ativado nesta semana: use ~60% do volume e cargas um pouco menores.');
   }
+  // ---------- v2: temporadas + passe + boss ----------
+  function seasonCtx() {
+    const n = Z.current(), b = Z.bossOf(n), p = Z.pass(n, lastC || P.compute());
+    return Z.seasonName(n) + ', semana ' + Z.weekOf(n, P.today()) + ' de 8 (semana 8 = deload + Boss). Passe: marco ' + p.tier + '/30. Boss: ' + b.name + ' (' + b.exName + ')' + (b.target ? ', alvo 1RM estimado ' + b.target + ' kg' : ', alvo ainda não definido') + (b.win ? ', DERROTADO' : b.open ? ', janela aberta até ' + b.to : '') + '.';
+  }
+  function seasonCard(c) {
+    const n = Z.current();
+    if (!n) return '<div class="seas" onclick="A.season()" style="--sc:' + Z.theme(1).c + ';--sc2:' + Z.theme(1).c2 + '"><div class="hud" style="font-size:11px;opacity:.8">EM BREVE</div><b>' + esc(Z.seasonName(1)) + '</b><span class="mut" style="font-size:12px">Começa ' + fdate(Z.startOf(1)) + '. Toque para ver o passe ›</span></div>';
+    const th = Z.theme(n), p = Z.pass(n, c), wk = Z.weekOf(n, P.today()), b = Z.bossOf(n);
+    return '<div class="seas" onclick="A.season()" style="--sc:' + th.c + ';--sc2:' + th.c2 + '"><div class="row"><div class="grow"><div class="hud" style="font-size:11px;opacity:.85">TEMPORADA ' + n + ' · SEMANA ' + Math.min(wk, 8) + '/8</div><b>' + esc(th.name) + '</b></div><div class="center"><div class="big" style="font-size:26px">' + p.tier + '</div><div class="mut" style="font-size:10px">/30 marcos</div></div></div>' +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(p.into / p.need * 100) + '%;background:var(--sc)"></i></div>' +
+      (b.open ? '<div class="bossline">' + b.icon + ' <b>BOSS: ' + esc(b.name) + '</b> · ' + esc(b.exName) + (b.target ? ' · alvo ' + fmt(b.target) + ' kg (1RM est.)' : '') + ' ›</div>' : b.win && P.today() <= b.to ? '<div class="bossline">' + b.icon + ' <b>BOSS DERROTADO</b> · +' + Z.BOSS_XP + ' XP</div>' : '') + '</div>';
+  }
+  function bossCard(b) {
+    const st = b.win ? '<div class="sys" style="margin-top:10px"><b>[DERROTADO]</b>' + fdate(b.win.k) + ': ' + fmt(b.win.w) + ' kg × ' + b.win.r + ' (1RM est. ' + fmt(b.win.e) + ' kg). +' + Z.BOSS_XP + ' XP.</div>'
+      : b.lost ? '<div class="sys red" style="margin-top:10px"><b>[O BOSS ESCAPOU]</b>A janela fechou em ' + fdate(b.to) + '. Na próxima temporada tem outro.</div>'
+      : b.open ? '<div class="sys gold" style="margin-top:10px"><b>[JANELA ABERTA]</b>Até ' + fdate(b.to) + '. Faça no treino que tem ' + esc(b.exName) + ': qualquer série válida que bata o alvo derrota o Boss.</div>'
+      : '<p class="mut" style="font-size:12px;margin-top:8px">Aparece na semana 8 (' + fdate(b.from) + ') e fica até ' + fdate(b.to) + '. Use a semana de deload para chegar descansado.</p>';
+    return '<div class="card boss"><div class="row" style="align-items:center"><div style="font-size:40px">' + b.icon + '</div><div class="grow"><div class="hud" style="font-size:11px;color:var(--bad)">BOSS DA TEMPORADA</div><b style="font-size:17px">' + esc(b.name) + '</b><div class="mut" style="font-size:12px">' + esc(b.exName) + '</div></div></div>' +
+      (b.target ? '<div class="row" style="margin-top:10px;font-size:12px"><span class="grow mut">HP do Boss</span><span class="hud">' + (b.win ? 0 : b.hp) + '%</span></div><div class="bar hp"><i style="width:' + (b.win ? 0 : b.hp) + '%"></i></div>' +
+        '<div class="xpl"><span>Alvo (1RM estimado)</span><span class="hud">' + fmt(b.target) + ' kg</span></div><div class="xpl"><span>Seu recorde antes da temporada</span><span class="hud">' + fmt(b.base) + ' kg</span></div>' +
+        (b.best ? '<div class="xpl"><span>Melhor tentativa</span><span class="hud">' + fmt(b.best) + ' kg</span></div>' : '') +
+        (!b.win ? '<div class="tipb" style="font-size:13px;margin-top:8px"><b>COMO DERROTAR</b>Qualquer uma destas séries vence: ' + b.plan.map(x => fmt(x.w) + ' kg × ' + x.r).join(' · ') + '</div>' : '')
+        : '<p class="mut" style="font-size:12px;margin-top:8px">Registre ' + esc(b.exName) + ' nos treinos para revelar o alvo do Boss (seu recorde + 5%).</p>') + st + '</div>';
+  }
+  function season(n) {
+    n = n || Z.current();
+    if (!n) {
+      const th = Z.theme(1);
+      return sheet('<div class="seashead" style="--sc:' + th.c + ';--sc2:' + th.c2 + '"><div class="hud" style="font-size:11px">EM BREVE</div><div class="h1" style="font-size:30px">' + esc(Z.seasonName(1)) + '</div><p style="font-size:13px;opacity:.85">Começa ' + fdate(Z.startOf(1)) + ' e dura 8 semanas.</p></div>' +
+        '<div class="tipb"><b>COMO FUNCIONA</b>Semanas 1–7: treino normal com progressão de carga. Semana 8: deload automático e o Boss da Temporada, um teste de força num exercício principal. Todo XP que você ganha na temporada avança o passe: são 30 marcos (' + Z.TIER_XP + ' XP cada), com auras, molduras, títulos, emblemas, poções e bônus de XP exclusivos.</div>' + tierGrid(1, 0));
+    }
+    const th = Z.theme(n), c = lastC || P.compute(), p = Z.pass(n, c), cur = n === Z.current(), wk = cur ? Math.min(Z.weekOf(n, P.today()), 8) : 8, b = Z.bossOf(n);
+    let dots = ''; for (let i = 1; i <= 8; i++) dots += '<i class="' + (i < wk ? 'd' : i === wk ? 'n' : '') + '">' + (i === 8 ? '🐲' : i) + '</i>';
+    sheet('<div class="seashead" style="--sc:' + th.c + ';--sc2:' + th.c2 + '"><div class="hud" style="font-size:11px;opacity:.85">' + (cur ? 'SEMANA ' + wk + ' DE 8 · ATÉ ' + fdate(Z.endOf(n)).toUpperCase() : 'ENCERRADA') + '</div><div class="h1" style="font-size:28px">' + esc(Z.seasonName(n)) + '</div><div class="wkdots">' + dots + '</div></div>' +
+      '<div class="sec">Passe da temporada <small>' + fmtK(p.xp) + ' XP na temporada</small></div><div class="card" style="margin-top:0"><div class="row" style="align-items:flex-end"><div class="grow"><div class="big">Marco ' + p.tier + '<small class="mut" style="font-size:15px"> / 30</small></div></div><span class="mut hud" style="font-size:11px">' + (p.tier >= 30 ? 'COMPLETO' : fmtK(p.into) + ' / ' + p.need + ' XP') + '</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(p.into / p.need * 100) + '%;background:' + th.c + '"></i></div>' + tierGrid(n, p.tier) + '</div>' +
+      '<div class="sec">Boss</div>' + bossCard(b) +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.collection()">🎒 Coleção</button><button class="btn ghost grow" onclick="A.seasonReport(' + n + ')">📊 Relatório</button></div>' +
+      (Z.current() > 1 ? '<div class="sec">Temporadas</div><div class="card" style="margin-top:0;padding:4px 14px">' + Array.from({ length: Z.current() }, (_, i) => Z.current() - i).map(m => '<button class="menu-i" onclick="A.season(' + m + ')"><span>' + (Z.bossOf(m).win ? Z.bossOf(m).icon : '🏆') + '</span><span>' + esc(Z.seasonName(m)) + '</span><span>' + Z.tierOf(m) + '/30</span></button>').join('') + '</div>' : ''));
+  }
+  function tierGrid(n, tier) {
+    let g = '<div class="tiers">';
+    for (let t = 1; t <= 30; t++) { const r = Z.reward(n, t); g += '<button class="tier' + (t <= tier ? ' ok' : t === tier + 1 ? ' nx' : '') + '" onclick="A.toastInfo(\'Marco ' + t + ': ' + esc(r.name).replace(/'/g, '') + (t <= tier ? ' ✓' : '') + '\')"><small>' + t + '</small><span>' + (t <= tier || t === tier + 1 ? r.icon : '🔒') + '</span></button>'; }
+    return g + '</div>';
+  }
+  function collection() {
+    const fr = Z.frames(), em = Z.emblems(), z = Z.ensure();
+    sheet('<h3>Coleção</h3><p class="mut" style="font-size:12px;margin-top:4px">Itens do passe. Os de temporadas passadas ficam guardados para sempre.</p>' +
+      '<div class="sec">Molduras do avatar</div>' + (fr.length ? '<div class="card" style="margin-top:0;padding:4px 14px"><button class="menu-i" onclick="A.setFrame(\'\')"><span>' + (!z.frame ? '✅' : '⬜') + '</span><span>Sem moldura</span><span></span></button>' + fr.map(f => '<button class="menu-i" onclick="A.setFrame(\'' + f.id + '\')"><span>' + (z.frame === f.id ? '✅' : '<i class="adot" style="background:' + f.c + '"></i>') + '</span><span>' + esc(f.name) + '</span><span class="mut" style="font-size:11px">T' + f.n + '</span></button>').join('') + '</div>' : '<div class="empty">Marcos 5, 15 e 25 do passe.</div>') +
+      '<div class="sec">Emblemas <small>aparece ao lado do seu nome</small></div>' + (em.length ? '<div class="emgrid"><button class="emb' + (!z.emblem ? ' on' : '') + '" onclick="A.setEmblem(\'\')">—</button>' + em.map(e => '<button class="emb' + (z.emblem === e.id ? ' on' : '') + '" onclick="A.setEmblem(\'' + e.id + '\')">' + e.icon + '</button>').join('') + '</div>' : '<div class="empty">8 emblemas por temporada no passe.</div>') +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.auras()">🌀 Auras</button><button class="btn ghost grow" onclick="A.titles()">🏷️ Títulos</button></div>');
+  }
+  function seasonReport(n) {
+    const r = Z.report(n, lastC || P.compute()), d = (a, b, u) => a != null && b != null ? fmt(a) + ' → ' + fmt(b) + ' ' + u + ' <small class="' + (b - a > 0 ? 'ok' : b - a < 0 ? 'bad' : 'mut') + '">' + (b - a > 0 ? '+' : '') + fmt(b - a) + '</small>' : '—';
+    const dw = (a, b) => a != null && b != null ? fmt(a) + ' → ' + fmt(b) + ' kg <small class="mut">' + (b - a > 0 ? '+' : '') + fmt(b - a) + '</small>' : '—';
+    const dc = (a, b) => a != null && b != null ? fmt(a) + ' → ' + fmt(b) + ' cm <small class="' + (b - a < 0 ? 'ok' : b - a > 0 ? 'bad' : 'mut') + '">' + (b - a > 0 ? '+' : '') + fmt(b - a) + '</small>' : '—';
+    sheet('<div class="hud gold">[RELATÓRIO DA TEMPORADA]</div><h3>' + esc(r.name) + '</h3><p class="mut" style="font-size:12px">' + fdate(r.a) + ' → ' + fdate(r.b) + '</p>' +
+      '<div class="bubs" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><div class="bub">XP<b>' + fmtK(r.xp) + '</b></div><div class="bub">Passe<b>' + r.tier + '/30</b></div><div class="bub">Recordes<b>' + r.prs + '</b></div><div class="bub">Treinos<b>' + r.done + '/' + r.sched + '</b></div><div class="bub">Sessões<b>' + r.sessions + '</b></div><div class="bub">Boss<b>' + (r.boss.win ? '✓' : r.boss.lost ? '✗' : '…') + '</b></div></div>' +
+      '<div class="sec">Força (1RM estimado)</div><div class="card" style="margin-top:0">' + r.lifts.map(l => '<div class="xpl"><span>' + esc(l.name) + '</span><span class="hud">' + d(l.first, l.best, 'kg') + '</span></div>').join('') + '</div>' +
+      '<div class="sec">Corpo</div><div class="card" style="margin-top:0"><div class="xpl"><span>Peso (média 1ª → última semana)</span><span class="hud">' + dw(r.w0, r.w1) + '</span></div><div class="xpl"><span>Cintura</span><span class="hud">' + dc(r.waist0, r.waist1) + '</span></div></div>' +
+      '<div class="sec">Boss</div>' + bossCard(r.boss) +
+      '<button class="btn w" style="margin-top:14px" onclick="A.season(' + (Z.current() || 1) + ')">' + (n < Z.current() ? 'Ver a nova temporada ›' : 'Voltar ao passe') + '</button>');
+  }
+
   // ---------- v2: gerenciador de fases ----------
   function phase() {
     const ph = F.ensure(), cur = F.PHASES[ph.cur], other = ph.cur === 'recomp' ? 'bulk' : 'recomp', s = S().settings;
@@ -600,7 +673,7 @@
       '<button class="btn ghost w" style="margin-top:14px" onclick="A.close();A.reminders()">Gerenciar lembretes</button>');
   }
   function rules() {
-    const R = [['Série feita', '+10'], ['Carga subiu (dentro da faixa)', '+40'], ['Novo recorde (1RM estimado)', '+50'], ['Dungeon concluída', '+100'], ['Cardio', '+2/min (máx. 80)'], ['Sono ≥8h e qualidade ≥4', '+30'], ['Sono ≥7h', '+20'], ['Meta de água', '+10'], ['Meta de proteína', '+20'], ['Missão diária 100%', '+50'], ['Semana perfeita', '+300'],
+    const R = [['Série feita', '+10'], ['Carga subiu (dentro da faixa)', '+40'], ['Novo recorde (1RM estimado)', '+50'], ['Dungeon concluída', '+100'], ['Cardio', '+2/min (máx. 80)'], ['Sono ≥8h e qualidade ≥4', '+30'], ['Sono ≥7h', '+20'], ['Meta de água', '+10'], ['Meta de proteína', '+20'], ['Missão diária 100%', '+50'], ['Semana perfeita', '+300'], ['Boss da Temporada derrotado', '+500'], ['Bônus do passe (8 marcos por temporada)', '+150'],
       ['Série não feita', '−15'], ['Queda de desempenho >5% (fora do deload)', '−30'], ['Sono <6h', '−20'], ['Água <50% (dia encerrado)', '−10'], ['Proteína <70% (dia encerrado)', '−10'], ['Treino perdido', '−300'], ['Penalidade não cumprida', '−200']];
     sheet('<h3>Regras do Sistema</h3>' + R.map(([a, b]) => '<div class="xpl"><span>' + a + '</span><span class="hud ' + (b[0] === '−' ? 'bad' : 'ac') + '">' + b + '</span></div>').join('') +
       '<div class="tipb"><b>NÍVEIS</b>Nível n exige 1500 + 200×(n−1) XP. Você pode cair de nível, mas nunca de rank.</div>' +
@@ -651,7 +724,8 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
+    deload, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
+    phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
     shortcut, newToken, copy: (id) => { const el = $('#' + id); navigator.clipboard.writeText(el.value || el.textContent).then(() => toast('Copiado!')); },
@@ -799,7 +873,7 @@
   let pushT = null, applying = false, syncing = false;
   const origSave = P.save;
   P.save = function () { origSave(); if (!applying && CL.user) { CL.markDirty(); clearTimeout(pushT); pushT = setTimeout(() => sync(), 4000); } };
-  function adopt(data) { applying = true; P.S = P.migrate(Object.assign(P.defaults(), data)); Y.ensure(); F.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
+  function adopt(data) { applying = true; P.S = P.migrate(Object.assign(P.defaults(), data)); Y.ensure(); F.ensure(); Z.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
   async function sync(manual) {
     if (!CL.user || syncing || !navigator.onLine) { if (manual && !navigator.onLine) toast('Sem internet.', 'red'); return; }
     syncing = true;
@@ -883,6 +957,7 @@
       'Metas diárias: água ' + st.settings.water + ' ml, proteína ' + st.settings.protein + ' g, ~' + st.settings.kcal + ' kcal, cardio ' + st.settings.cardio + ' min em dia de treino.',
       'Divisão: Seg PUSH, Ter PULL, Qua LEGS, Qui descanso, Sex UPPER, Sáb LOWER, Dom descanso. Progressão dupla; deload a cada 6–8 semanas.' + (P.isDeload(k) ? ' Semana atual: DELOAD.' : ''),
       'Hoje (' + k + '): ' + (w ? 'dia de ' + D.WORKOUTS[w].name + (P.trainedOn(k) ? ' (já treinou)' : ' (ainda não treinou)') : 'descanso') + '. Água ' + P.water(k) + ' ml, proteína ' + P.protein(k) + ' g, kcal registradas ' + P.kcal(k) + ', cardio ' + P.cardioMin(k) + ' min.',
+      (Z.current() ? seasonCtx() : 'Temporada 1 começa em ' + Z.startOf(1) + '.') + '\n' +
       'Missão diária: ' + P.mission(k).items.map(i => i.label + (i.ok ? ' ✓' : ' ✗')).join(', '),
       'Nível ' + c.level + ' (' + c.rank.label + '), XP total ' + c.total + ', faltam ' + (c.need - c.into) + ' XP pro próximo nível. Sequência: ' + P.streak() + ' treinos. Recordes: ' + c.prs.length + '.',
       'Atributos (0–100): ' + Object.keys(a).map(x => x + ' ' + a[x]).join(', '),
@@ -982,7 +1057,9 @@
   function delMeal(i) { P.day(ui.logDay).meals.splice(i, 1); commit(); render(); }
 
   // ---------- boot ----------
+  Z.tick();
   lastC = P.compute();
+  if (Z.update(lastC).some(r => r.type === 'xp')) lastC = P.compute();
   if (lastC.level > S().seen.level) { S().seen.level = lastC.level; P.save(); }
   if ((lastC.rankIdx || 0) > (S().seen.rankBest || 0)) { S().seen.rankBest = lastC.rankIdx; P.save(); }
   if (lastC.level > (S().seen.levelMax || 1)) { S().seen.levelMax = lastC.level; P.save(); }
@@ -997,9 +1074,13 @@
     if (S().active || S().seen.report === ws || P.addDays(prev, 6) < S().profile.startDate) { if (!S().seen.report) { S().seen.report = ws; P.save(); } return; }
     S().seen.report = ws; P.save(); setTimeout(() => report(prev), 600);
   })();
+  (function autoSeasonReport() {
+    const m = Z.pendingReport(); if (m == null || S().active) return;
+    Z.markReported(m); setTimeout(() => seasonReport(m), 900);
+  })();
   // virada do dia com o app aberto
   let curDay = P.today();
-  setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; phaseTick(); commit(true); if (!S().active) render(); } }, 60000);
+  setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; Z.tick(); phaseTick(); commit(true); if (!S().active) render(); } }, 60000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const hadSW = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update(); }); }).catch(() => {});
