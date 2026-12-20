@@ -162,9 +162,13 @@
       const sched = []; for (let i = 0; i < 7; i++) { const k = addDays(w, i); if (workoutFor(k)) sched.push(k); }
       if (sched.length && sched.every(k => k >= S.profile.startDate && sessionsOn(k).some(sessComplete))) add(sched[sched.length - 1], 300, 'Semana perfeita');
     }
+    const ctx = { log, add, prs };
+    if (window.PB_EXT) window.PB_EXT.extend(ctx);
     log.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
     const total = Math.max(0, log.reduce((a, x) => a + x.xp, 0));
-    return Object.assign({ log, total, prs }, levelInfo(total));
+    const res = Object.assign({ log, total, prs }, levelInfo(total));
+    if (window.PB_EXT) window.PB_EXT.finish(res, ctx);
+    return res;
   }
   const need = n => 1500 + 200 * (n - 1);
   function levelInfo(total) {

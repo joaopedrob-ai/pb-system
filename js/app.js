@@ -1,6 +1,6 @@
 /* PB SYSTEM — interface */
 (function () {
-  const D = window.PB_DATA, P = window.PB;
+  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
@@ -52,6 +52,9 @@
       if (diff > 0) toast('+' + diff + ' XP', '', '[XP]');
       else if (diff < 0) toast(diff + ' XP', 'red', '[XP]');
     }
+    if (lastC && lastC.medals && c.medals) c.medals.forEach((m, i) => { const o = lastC.medals[i]; if (o && m.tier > o.tier) setTimeout(() => toast('Medalha ' + Y.TIERS[m.tier] + ' · ' + m.name + ' (+' + Y.TXP[m.tier] + ' XP)', 'gold', '[MEDALHA]'), 500); });
+    if (c.rankIdx > (S().seen.rankBest || 0)) { const up = Math.floor(c.rankIdx / 3) > Math.floor((S().seen.rankBest || 0) / 3); S().seen.rankBest = c.rankIdx; P.save(); if (lastC) setTimeout(() => toast('Promovido: ' + c.rank.label + (up ? ' — nova aura liberada!' : ''), 'gold', '[RANK]'), 700); }
+    if (c.level > (S().seen.levelMax || 1)) { S().seen.levelMax = c.level; P.save(); }
     if (c.level > S().seen.level) { S().seen.level = c.level; P.save(); levelUp(c); }
     else if (c.level < S().seen.level) { S().seen.level = c.level; P.save(); toast('Você caiu para o nível ' + c.level + '. Recupere-se, Caçador.', 'red', '[ALERTA]'); }
     lastC = c;
@@ -61,7 +64,7 @@
     const o = document.createElement('div');
     o.className = 'lvup';
     o.innerHTML = '<div class="hud ac" style="font-size:13px">[SISTEMA] VOCÊ SUBIU DE NÍVEL</div><div class="art"></div><h1>NÍVEL ' + c.level + '</h1>' +
-      '<div class="hud" style="margin-top:6px">' + c.rank.label + '</div><p class="mut" style="margin:14px 30px 22px;font-size:13px">O PB sente seu poder crescendo.</p>' +
+      '<div class="hud" style="margin-top:6px">' + c.rank.label + '</div><p class="mut" style="margin:14px 30px 22px;font-size:13px">O PB sente seu poder crescendo.<br>🎁 Um baú foi liberado na aba PB.</p>' +
       '<button class="btn" style="padding:12px 36px">Continuar</button>';
     o.querySelector('button').onclick = () => o.remove();
     document.body.appendChild(o);
@@ -109,7 +112,7 @@
     const pct = Math.round(c.into / c.need * 100);
     const done = w && P.sessionsOn(k).some(P.sessComplete);
     return '<div class="scr">' +
-      '<div class="top"><div class="av"></div><div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b></div>' +
+      '<div class="top"><div class="av" onclick="A.go(\'pb\')"></div><div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
       '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
       sysMsg(k) +
       (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
@@ -117,10 +120,15 @@
       '<span class="pill">' + (w ? '⚔️ Dungeon do dia' : '🌙 Descanso') + '</span>' +
       '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
       '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn white">✓ Concluída</span>' : '<button class="btn white" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn white" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
+      '<div class="pbsay"><div class="av sm"></div><div><b>PB</b>' + esc(Y.pbLine(c)) + '</div></div>' +
+      (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
+      examBanner(c) +
+      (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
       '<div class="sec">Semana <small>' + P.streak() + ' 🔥 sequência</small></div><div class="week">' + week + '</div>' +
       '<div class="sec">Missão diária <small>' + m.done + '/' + m.total + ' · +50 XP</small></div><div class="card" style="margin-top:0">' +
       m.items.map(i => '<div class="q ' + (i.ok ? 'ok' : '') + '" onclick="A.quest(\'' + i.id + '\')"><div class="ck">' + (i.ok ? '✓' : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + esc(i.info) + '</em></div>').join('') +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(m.pct * 100) + '%"></i></div></div>' +
+      sideCard(c) +
       '<div class="sec">Status <small onclick="A.go(\'pb\')">ver tudo ›</small></div><div class="card stat" style="margin-top:0">' +
       '<div class="ring" style="background:conic-gradient(var(--ac) ' + pct + '%,var(--line) 0)"><div>NÍVEL<b>' + c.level + '</b>' + c.rank.letter + (c.rank.div ? ' · ' + c.rank.div : '') + '</div></div>' +
       '<div class="bubs"><div class="bub">XP<b>' + c.into + '/' + c.need + '</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div>' +
@@ -362,8 +370,9 @@
 
   // ---------- Calendário ----------
   function vCal() {
-    const head = '<div class="row"><div class="h1 grow">Calendário</div><button class="chip' + (ui.calView === 'mes' ? ' on' : '') + '" onclick="A.calView(\'mes\')">Mês</button><button class="chip' + (ui.calView === 'ano' ? ' on' : '') + '" onclick="A.calView(\'ano\')">Ano</button></div>';
-    return '<div class="scr">' + head + (ui.calView === 'mes' ? calMonth() : calYear()) + '</div>';
+    const V = [['sem', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano'], ['evo', 'Evolução']];
+    const head = '<div class="h1">Agenda</div><div class="seg">' + V.map(([id, lb]) => '<button class="' + (ui.calView === id ? 'on' : '') + '" onclick="A.calView(\'' + id + '\')">' + lb + '</button>').join('') + '</div>';
+    return '<div class="scr">' + head + ({ sem: calWeek, mes: calMonth, ano: calYear, evo: evolution })[ui.calView]() + '</div>';
   }
   function calMonth() {
     const [y, m] = ui.calMonth.split('-').map(Number);
@@ -429,17 +438,20 @@
     return '<div class="scr"><div class="row"><div class="h1 grow">PB</div><span class="hud mut" style="font-size:12px">DRAGÃO SOMBRA · ' + stage.toUpperCase() + '</span></div>' +
       '<div class="pbhero"><div class="art"></div><div class="ov2"><div class="row"><div class="grow"><div class="hud ac" style="font-size:12px">' + c.rank.label.toUpperCase() + '</div><div class="h1" style="font-size:44px">NÍVEL ' + c.level + '</div></div><div class="center"><div class="big">' + c.total + '</div><div class="mut" style="font-size:10px">XP TOTAL</div></div></div>' +
       '<div class="bar"><i style="width:' + Math.round(c.into / c.need * 100) + '%"></i></div><div class="mut hud" style="font-size:11px;margin-top:4px">' + c.into + ' / ' + c.need + ' XP para o nível ' + (c.level + 1) + '</div></div></div>' +
+      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
+      '<div class="sec">Medalhas <small>' + c.medals.filter(m => m.tier >= 0).length + '/' + c.medals.length + '</small></div><div class="medals">' + c.medals.map((m, i) => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + i + ')"><span>' + m.icon + '</span><small>' + (m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>' +
       '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
       '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmt(st.vol / 1000) + 't</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
       '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
       '<div class="sec">Sistema</div><div class="card" style="margin-top:0;padding:4px 14px">' +
+      '<button class="menu-i" onclick="A.report()"><span>📊</span><span>Relatório semanal</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
       '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.loads()"><span>🏋️</span><span>Cargas iniciais</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.reminders()"><span>⏰</span><span>Lembretes</span><span>' + S().reminders.length + '</span></button>' +
       '<button class="menu-i" onclick="A.rules()"><span>📜</span><span>Regras do Sistema</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.backup()"><span>💾</span><span>Backup e exportação</span><span>›</span></button>' +
-      '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v1 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
+      '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v1.5 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
   }
   function deload() {
     const ws = P.weekStart(P.today()), a = S().deloadWeeks, i = a.indexOf(ws);
@@ -539,15 +551,160 @@
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
     deload, settings, saveSettings, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
-    toastInfo: t => toast(t, '', '[INFO]')
+    toastInfo: t => toast(t, '', '[INFO]'),
+    medal, titles, auras, chests, openChest, exam, startExam, report,
+    setTitle: id => { S().title = id; P.save(); close(); render(); },
+    setAura: id => { S().aura = id; P.save(); applyAura(); auras(); render(); },
+    weekMove: n => { ui.calWeek = P.addDays(ui.calWeek, n); render(); },
+    evoEx: id => { ui.evoEx = id; render(); }
   };
+
+  // ---------- v1.5: sistema ----------
+  function titleName(c) { const t = Y.titles(c).find(x => x.id === S().title && x.ok); return t ? t.name : 'Caçador Desperto'; }
+  function auraColor() { const a = Y.AURAS[S().aura] || Y.AURAS.azul; return a.c; }
+  function applyAura() { document.documentElement.style.setProperty('--aura', auraColor()); }
+  function activeExam(c) { for (const L of Y.LET) { const e = Y.examProgress(L, c.prs); if (e && e.active) return e; } return null; }
+  function examBanner(c) {
+    const e = activeExam(c); if (!e) return '';
+    const left = Math.round((P.parse(e.end) - P.parse(P.today())) / 864e5) + 1;
+    return '<div class="sys gold" onclick="A.exam(\'' + e.L + '\')"><b>[EXAME RANK ' + e.L + ' EM ANDAMENTO]</b>' + left + ' dia(s) restantes · ' + Object.keys(e.req).filter(f => e.req[f] && e.cur[f] >= e.req[f]).length + '/' + Object.keys(e.req).filter(f => e.req[f]).length + ' requisitos ›</div>';
+  }
+  function sideCard(c) {
+    const ws = P.weekStart(P.today()), ms = Y.sideState(ws, c);
+    return '<div class="sec">Missões secundárias <small>semana · +150 XP cada</small></div><div class="card" style="margin-top:0">' +
+      ms.map(m => '<div class="q ' + (m.done ? 'ok' : '') + '"><div class="ck">' + (m.done ? '✓' : '') + '</div><span class="lbl" style="font-size:13px">' + esc(m.txt) + '</span><em>' + m.cur + '/' + m.need + '</em></div>').join('') + '</div>';
+  }
+  function medal(i) {
+    const m = lastC.medals[i];
+    sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + m.icon + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +
+      '<div class="tipb"><b>PROGRESSO</b>' + fmt(m.cur) + m.u + (m.next ? ' / ' + m.next + m.u + ' para ' + Y.TIERS[m.tier + 1] : ' — nível máximo!') + '</div>' +
+      (m.next ? '<div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100, m.cur / m.next * 100) + '%"></i></div>' : '') +
+      m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + t + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + Y.TXP[j] + ' XP') + '</span></div>').join('') +
+      '<div class="tipb"><b>TÍTULO (OURO)</b>' + esc(m.title) + '</div>');
+  }
+  function titles() {
+    const ts = Y.titles(lastC);
+    sheet('<h3>Títulos</h3><p class="mut" style="font-size:12px;margin-top:4px">Aparece embaixo do seu nome.</p>' + ts.map(t => '<button class="menu-i" ' + (t.ok ? 'onclick="A.setTitle(\'' + t.id + '\')"' : 'style="opacity:.4"') + '><span>' + (S().title === t.id ? '✅' : t.ok ? '🏷️' : '🔒') + '</span><span>' + esc(t.name) + '<br><small class="mut">' + esc(t.how) + '</small></span><span></span></button>').join(''));
+  }
+  function auras() {
+    const as = Y.auraList(lastC);
+    sheet('<h3>Auras do PB</h3><p class="mut" style="font-size:12px;margin-top:4px">Liberadas em baús de nível e promoções de rank.</p><div class="auras">' + as.map(a => '<button class="aura' + (a.ok ? '' : ' off') + (S().aura === a.id ? ' on' : '') + '" ' + (a.ok ? 'onclick="A.setAura(\'' + a.id + '\')"' : '') + '><i style="background:' + a.c + ';box-shadow:0 0 16px ' + a.c + '"></i><b>' + esc(a.name) + '</b><small>' + (a.ok ? 'liberada' : '🔒 ' + a.how) + '</small></button>').join('') + '</div><p class="mut center" style="font-size:11px;margin-top:12px">Skins (roupas novas pro PB) chegam numa próxima atualização.</p>');
+  }
+  function chests() {
+    const pend = Y.pendingChests(), opened = Object.keys(S().chests).map(Number).sort((a, b) => b - a);
+    sheet('<h3>Baús de nível</h3><p class="mut" style="font-size:12px;margin-top:4px">Cada nível novo libera um baú. A cada 5 níveis, um Baú Raro.</p>' +
+      (pend.length ? '<div class="chests">' + pend.map(l => '<button class="chest' + (l % 5 === 0 ? ' rare' : '') + '" onclick="A.openChest(' + l + ')"><span>🎁</span><b>Nível ' + l + '</b><small>' + (l % 5 === 0 ? 'RARO' : 'toque p/ abrir') + '</small></button>').join('') + '</div>' : '<div class="empty">Nenhum baú fechado. Suba de nível para ganhar mais.</div>') +
+      (opened.length ? '<div class="sec">Abertos</div>' + opened.map(l => '<div class="xpl"><span>Nível ' + l + '</span><span class="hud">' + rewardTxt(S().chests[l]) + '</span></div>').join('') : ''));
+  }
+  const rewardTxt = r => r.type === 'xp' ? '+' + r.n + ' XP' : r.type === 'potion' ? '+' + r.n + ' Poção' + (r.n > 1 ? 'ões' : '') : 'Aura ' + Y.AURAS[r.id].name;
+  function openChest(l) {
+    const r = Y.openChest(l); if (!r) return;
+    commit(true); render();
+    sheet('<div class="center chestopen"><div class="burst">' + (r.type === 'aura' ? '<i style="background:' + Y.AURAS[r.id].c + ';box-shadow:0 0 40px ' + Y.AURAS[r.id].c + '"></i>' : r.type === 'potion' ? '🧪' : '✨') + '</div><div class="hud ac">[BAÚ DO NÍVEL ' + l + ']</div><h3 style="font-size:24px;margin:6px 0">' + rewardTxt(r) + '</h3><p class="mut" style="font-size:13px">' + (r.type === 'aura' ? 'Nova aura liberada! Equipe na aba PB.' : r.type === 'potion' ? 'Guardada no seu inventário de Poções.' : 'XP adicionado ao seu total.') + '</p>' +
+      '<button class="btn w" style="margin-top:16px" onclick="' + (Y.pendingChests().length ? 'A.chests()' : 'A.close()') + '">' + (Y.pendingChests().length ? 'Próximo baú' : 'Continuar') + '</button></div>');
+    audio(); beep();
+  }
+  function exam(L) {
+    const c = lastC, e = Y.examProgress(L, c.prs), req = Y.EXAMS[L];
+    const rows = f => '<div class="xpl"><span>' + Y.EXLBL[f] + '</span><span class="hud ' + (e && e.cur[f] >= req[f] ? 'ok' : '') + '">' + (e ? Math.min(e.cur[f], req[f]) : 0) + ' / ' + req[f] + '</span></div>';
+    let st = '';
+    if (!e) st = '<p class="mut" style="font-size:13px;margin:10px 0">Você tem 7 dias pra cumprir todos os requisitos. Comece quando estiver pronto — de preferência numa semana sem deload.</p><button class="btn w" onclick="A.startExam(\'' + L + '\')">Iniciar Exame</button>';
+    else if (e.passed) st = '<div class="sys"><b>[APROVADO]</b>Exame concluído em ' + fdate(e.passed) + '. +500 XP.</div>';
+    else if (e.failed) st = '<div class="sys red"><b>[REPROVADO]</b>O prazo acabou em ' + fdate(e.end) + '. Você pode tentar de novo.</div><button class="btn w" style="margin-top:10px" onclick="A.startExam(\'' + L + '\')">Tentar de novo</button>';
+    else st = '<div class="sys gold"><b>[EM ANDAMENTO]</b>' + fdate(e.start) + ' → ' + fdate(e.end) + '</div>';
+    sheet('<div class="hud gold">[EXAME DE RANK]</div><h3>Promoção ao Rank ' + L + '</h3><p class="mut" style="font-size:12px;margin-top:4px">Sem passar no exame você fica travado no rank atual (divisão I), mesmo subindo de nível. Aprovação: +500 XP e nova aura.</p>' +
+      '<div class="card">' + Object.keys(req).filter(f => req[f]).map(rows).join('') + '</div>' + st);
+  }
+  function startExam(L) { S().exams[L] = { start: P.today() }; commit(true); render(); exam(L); toast('Exame de Rank ' + L + ' iniciado. 7 dias. Boa sorte, Caçador.', 'gold', '[EXAME]'); }
+
+  // ---------- Agenda: semana ----------
+  function calWeek() {
+    ui.calWeek = ui.calWeek || P.weekStart(P.today());
+    const ws = ui.calWeek, c = lastC;
+    let out = '<div class="datebar" style="margin-top:12px"><button onclick="A.weekMove(-7)">‹</button><b>' + fdate(ws) + ' – ' + fdate(P.addDays(ws, 6)) + '</b><button onclick="A.weekMove(7)">›</button></div>';
+    for (let i = 0; i < 7; i++) {
+      const k = P.addDays(ws, i), w = P.workoutFor(k), st = P.dayStatus(k), m = P.mission(k), ss = P.sessionsOn(k);
+      const xp = c.log.filter(x => x.k === k).reduce((a, x) => a + x.xp, 0);
+      out += '<div class="card wkday ' + st + '" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><div class="grow"><b>' + fdate(k) + '</b> <span class="mut" style="font-size:12px">' + (w ? D.WORKOUTS[w].name : 'Descanso') + '</span></div>' + (k <= P.today() && k >= S().profile.startDate ? '<span class="hud ' + (xp >= 0 ? 'ac' : 'bad') + '">' + (xp >= 0 ? '+' : '') + xp + ' XP</span>' : '') + '</div>' +
+        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0)) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
+    }
+    return out + '<button class="btn ghost w" style="margin-top:12px" onclick="A.report(\'' + ws + '\')">📊 Relatório desta semana</button>';
+  }
+
+  // ---------- Agenda: evolução (gráficos) ----------
+  function lineChart(pts, unit, color, inv) {
+    if (pts.length < 2) return '<div class="empty">' + (pts.length ? 'Registre mais um dia pra ver o gráfico.' : 'Sem dados ainda.') + '</div>';
+    const W = 320, H = 120, pad = 6, ys = pts.map(p => p.y), mn = Math.min(...ys), mx = Math.max(...ys), rg = (mx - mn) || 1;
+    const X = i => pad + i * (W - 2 * pad) / (pts.length - 1), Yv = y => H - pad - (y - mn) / rg * (H - 2 * pad - 14);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Yv(p.y).toFixed(1)).join(' ');
+    const diff = ys[ys.length - 1] - ys[0];
+    return '<div class="row" style="justify-content:space-between;font-size:12px"><span class="mut">' + fdate(pts[0].k) + '</span><b class="hud ' + (diff >= 0 ? 'ok' : 'bad') + '">' + (diff >= 0 ? '+' : '') + fmt(diff) + unit + '</b><span class="mut">' + fdate(pts[pts.length - 1].k) + '</span></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart"><defs><linearGradient id="g' + color.slice(1) + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".35"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + d + ' L' + X(pts.length - 1) + ' ' + H + ' L' + X(0) + ' ' + H + 'Z" fill="url(#g' + color.slice(1) + ')"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      pts.map((p, i) => i === pts.length - 1 ? '<circle cx="' + X(i) + '" cy="' + Yv(p.y) + '" r="4" fill="' + color + '"/><text x="' + Math.min(X(i), W - 30) + '" y="' + (Yv(p.y) - 8) + '" fill="#fff" font-size="11" text-anchor="middle">' + fmt(p.y) + '</text>' : '').join('') + '</svg>';
+  }
+  function barChart(vals, color) {
+    const W = 320, H = 110, mx = Math.max(...vals.map(v => v.y), 1), bw = W / vals.length;
+    return '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" class="chart">' + vals.map((v, i) => { const h = Math.max(2, v.y / mx * (H - 16)); return '<rect x="' + (i * bw + 3) + '" y="' + (H - h) + '" width="' + (bw - 6) + '" height="' + h + '" rx="4" fill="' + (v.y < 0 ? 'var(--bad)' : color) + '" opacity="' + (i === vals.length - 1 ? 1 : .7) + '"/><text x="' + (i * bw + bw / 2) + '" y="' + (H + 12) + '" fill="#8d97b0" font-size="9" text-anchor="middle">' + v.l + '</text>'; }).join('') + '</svg>';
+  }
+  function evolution() {
+    const days = Object.keys(S().days).sort();
+    const peso = days.filter(k => S().days[k].weight).map(k => ({ k, y: S().days[k].weight }));
+    const cint = days.filter(k => S().days[k].waist).map(k => ({ k, y: S().days[k].waist }));
+    const exIds = [...new Set(S().sessions.flatMap(s => s.ex.map(e => e.id)))];
+    ui.evoEx = ui.evoEx && exIds.includes(ui.evoEx) ? ui.evoEx : (exIds.includes('supino_reto') ? 'supino_reto' : exIds[0]);
+    const e1 = ui.evoEx ? P.history(ui.evoEx).reverse().map(h => ({ k: h.date, y: Math.round(Math.max(...h.sets.map(s => P.e1rm(s.w, s.r))) * 10) / 10 })) : [];
+    const weeks = []; let ws = P.weekStart(P.today());
+    for (let i = 7; i >= 0; i--) weeks.push(P.addDays(ws, -7 * i));
+    const wl = w => { const d = P.parse(w); return d.getDate() + '/' + (d.getMonth() + 1); };
+    const vol = weeks.map(w => ({ l: wl(w), y: S().sessions.filter(s => s.date >= w && s.date <= P.addDays(w, 6)).reduce((a, s) => a + Y.sessVol(s), 0) / 1000 }));
+    const xp = weeks.map(w => ({ l: wl(w), y: lastC.log.filter(x => x.k >= w && x.k <= P.addDays(w, 6)).reduce((a, x) => a + x.xp, 0) }));
+    return '<div class="sec">Força · 1RM estimado</div><div class="card" style="margin-top:0"><select class="in" style="padding:8px;font-size:14px;margin-bottom:8px" onchange="A.evoEx(this.value)">' + exIds.map(id => '<option value="' + id + '"' + (id === ui.evoEx ? ' selected' : '') + '>' + esc(D.EX[id] ? D.EX[id].name : id) + '</option>').join('') + '</select>' + lineChart(e1, ' kg', '#3d8bff') + '</div>' +
+      '<div class="sec">Peso corporal</div><div class="card" style="margin-top:0">' + lineChart(peso, ' kg', '#35d07f') + '</div>' +
+      '<div class="sec">Cintura</div><div class="card" style="margin-top:0">' + lineChart(cint, ' cm', '#ffb547', true) + '</div>' +
+      '<div class="sec">Volume semanal <small>toneladas</small></div><div class="card" style="margin-top:0">' + barChart(vol, '#3d8bff') + '</div>' +
+      '<div class="sec">XP semanal</div><div class="card" style="margin-top:0">' + barChart(xp, '#a98bff') + '</div>';
+  }
+
+  // ---------- relatório semanal ----------
+  function report(ws) {
+    ws = ws || P.addDays(P.weekStart(P.today()), -7);
+    const c = lastC, a = Y.weekStats(ws, c), b = Y.weekStats(P.addDays(ws, -7), c);
+    const cmp = (x, y, u, inv) => { if (!y) return ''; const d = x - y; if (!d) return ' <small class="mut">=</small>'; const good = inv ? d < 0 : d > 0; return ' <small class="' + (good ? 'ok' : 'bad') + '">' + (d > 0 ? '▲' : '▼') + fmt(Math.abs(d)) + (u || '') + '</small>'; };
+    const grade = a.prog ? (a.treinos / a.prog * 50 + Math.min(1, a.cardio / 150) * 15 + Math.min(1, a.sono / 8) * 15 + (a.agua + a.prot) / 14 * 20) : 0;
+    const G = grade >= 90 ? 'S' : grade >= 75 ? 'A' : grade >= 60 ? 'B' : grade >= 45 ? 'C' : grade >= 30 ? 'D' : 'E';
+    const msg = { S: 'Semana lendária. O PB está impressionado.', A: 'Semana forte! Pequenos ajustes e você chega no S.', B: 'Boa semana. Dá pra apertar mais no cardio/sono/dieta.', C: 'Semana mediana. Foque em não faltar e bater água e proteína.', D: 'Semana fraca. Bora reagir — uma dungeon de cada vez.', E: 'O Sistema detectou abandono. Volte, Caçador.' }[G];
+    sheet('<div class="hud ac">[RELATÓRIO SEMANAL]</div><h3>' + fdate(ws) + ' – ' + fdate(P.addDays(ws, 6)) + '</h3>' +
+      '<div class="grade g' + G + '"><b>' + G + '</b><span>' + msg + '</span></div>' +
+      '<div class="xpl"><span>⚔️ Treinos</span><span class="hud">' + a.treinos + '/' + a.prog + cmp(a.treinos, b.treinos) + '</span></div>' +
+      '<div class="xpl"><span>✅ Dungeons completas</span><span class="hud">' + a.completos + '</span></div>' +
+      '<div class="xpl"><span>🏋️ Volume</span><span class="hud">' + fmt(a.vol / 1000) + ' t' + cmp(a.vol / 1000, b.vol / 1000, 't') + '</span></div>' +
+      '<div class="xpl"><span>🏆 Recordes</span><span class="hud">' + a.prs.length + '</span></div>' +
+      '<div class="xpl"><span>🏃 Cardio</span><span class="hud">' + a.cardio + ' min' + cmp(a.cardio, b.cardio) + '</span></div>' +
+      '<div class="xpl"><span>😴 Sono médio</span><span class="hud">' + (a.sono ? P.fmtH(a.sono) : '—') + '</span></div>' +
+      '<div class="xpl"><span>💧 Dias com meta de água</span><span class="hud">' + a.agua + '/7</span></div>' +
+      '<div class="xpl"><span>🥩 Dias com meta de proteína</span><span class="hud">' + a.prot + '/7</span></div>' +
+      (a.peso ? '<div class="xpl"><span>⚖️ Peso</span><span class="hud">' + fmt(a.peso) + ' kg' + (b.peso ? cmp(a.peso, b.peso, 'kg') : '') + '</span></div>' : '') +
+      (a.faltas ? '<div class="xpl"><span>❌ Treinos perdidos</span><span class="hud bad">' + a.faltas + '</span></div>' : '') +
+      '<div class="xpl"><span><b>XP da semana</b></span><span class="hud ' + (a.xp >= 0 ? 'ac' : 'bad') + '">' + (a.xp >= 0 ? '+' : '') + a.xp + cmp(a.xp, b.xp) + '</span></div>' +
+      (a.prs.length ? '<div class="tipb"><b>RECORDES</b>' + esc([...new Set(a.prs.map(p => p.name))].join(', ')) + '</div>' : '') +
+      '<div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, -7) + '\')">‹ Anterior</button>' + (P.addDays(ws, 7) <= P.today() ? '<button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, 7) + '\')">Próxima ›</button>' : '') + '</div>');
+  }
 
   // ---------- boot ----------
   lastC = P.compute();
   if (lastC.level > S().seen.level) { S().seen.level = lastC.level; P.save(); }
+  if ((lastC.rankIdx || 0) > (S().seen.rankBest || 0)) { S().seen.rankBest = lastC.rankIdx; P.save(); }
+  if (lastC.level > (S().seen.levelMax || 1)) { S().seen.levelMax = lastC.level; P.save(); }
   document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.t)));
   render();
   if (S().active) wake();
+  applyAura();
+  (function autoReport() {
+    const ws = P.weekStart(P.today()), prev = P.addDays(ws, -7);
+    if (S().active || S().seen.report === ws || P.addDays(prev, 6) < S().profile.startDate) { if (!S().seen.report) { S().seen.report = ws; P.save(); } return; }
+    S().seen.report = ws; P.save(); setTimeout(() => report(prev), 600);
+  })();
   // virada do dia com o app aberto
   let curDay = P.today();
   setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; commit(true); if (!S().active) render(); } }, 60000);
