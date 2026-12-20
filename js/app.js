@@ -1,0 +1,555 @@
+/* PB SYSTEM — interface */
+(function () {
+  const D = window.PB_DATA, P = window.PB;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+  const fmt = n => (n == null ? '' : String(Math.round(n * 10) / 10).replace('.', ','));
+  const S = () => P.S;
+  const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const ui = { tab: 'home', logDay: P.today(), calMonth: P.today().slice(0, 7), calView: 'mes' };
+  let lastC = null;
+
+  // ---------- util UI ----------
+  function toast(txt, kind, tag) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.innerHTML = '<b>' + (tag || '[SISTEMA]') + '</b>' + txt;
+    $('#toasts').appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+  function sheet(html) {
+    close();
+    const o = document.createElement('div');
+    o.className = 'ov'; o.id = 'ov';
+    o.innerHTML = '<div class="sheet"><div class="grab"></div>' + html + '</div>';
+    o.addEventListener('click', e => { if (e.target === o) close(); });
+    document.body.appendChild(o);
+  }
+  function close() { const o = $('#ov'); if (o) o.remove(); }
+  let actx = null;
+  function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  function beep() {
+    if (!actx) return;
+    [0, .25, .5].forEach((t, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = i === 2 ? 1320 : 880;
+      g.gain.setValueAtTime(.001, actx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.4, actx.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + t + .2);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .22);
+    });
+  }
+  document.addEventListener('pointerdown', audio, { once: false, passive: true });
+
+  // ---------- XP / level-up ----------
+  function commit(silent) {
+    P.save();
+    const c = P.compute();
+    if (lastC && !silent) {
+      const diff = c.total - lastC.total;
+      if (diff > 0) toast('+' + diff + ' XP', '', '[XP]');
+      else if (diff < 0) toast(diff + ' XP', 'red', '[XP]');
+    }
+    if (c.level > S().seen.level) { S().seen.level = c.level; P.save(); levelUp(c); }
+    else if (c.level < S().seen.level) { S().seen.level = c.level; P.save(); toast('Você caiu para o nível ' + c.level + '. Recupere-se, Caçador.', 'red', '[ALERTA]'); }
+    lastC = c;
+    return c;
+  }
+  function levelUp(c) {
+    const o = document.createElement('div');
+    o.className = 'lvup';
+    o.innerHTML = '<div class="hud ac" style="font-size:13px">[SISTEMA] VOCÊ SUBIU DE NÍVEL</div><div class="art"></div><h1>NÍVEL ' + c.level + '</h1>' +
+      '<div class="hud" style="margin-top:6px">' + c.rank.label + '</div><p class="mut" style="margin:14px 30px 22px;font-size:13px">O PB sente seu poder crescendo.</p>' +
+      '<button class="btn" style="padding:12px 36px">Continuar</button>';
+    o.querySelector('button').onclick = () => o.remove();
+    document.body.appendChild(o);
+    audio(); beep();
+  }
+
+  // ---------- render ----------
+  function render() {
+    const app = $('#app');
+    if (S().active) { app.innerHTML = vWorkout(); $('#nav').style.display = 'none'; timerRender(); return; }
+    $('#nav').style.display = '';
+    app.innerHTML = ({ home: vHome, cal: vCal, train: vTrain, log: vLog, pb: vPB })[ui.tab]();
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === ui.tab));
+    timerRender();
+  }
+  function go(t) { ui.tab = t; window.scrollTo(0, 0); render(); }
+
+  // ---------- Início ----------
+  function greet() { const h = new Date().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+  function dueReminders(k) {
+    return S().reminders.filter(r => { const d = Math.round((P.parse(k) - P.parse(r.start)) / 864e5); return d >= 0 && d % r.every === 0; });
+  }
+  function sysMsg(k) {
+    const pen = P.penaltyFor(k);
+    if (pen && !pen.done) return '<div class="sys red"><b>[ZONA DE PENALIDADE]</b>Você faltou ontem. Missão de penalidade: ' + esc(pen.task) + '. Não cumprir = −200 XP.</div>';
+    const w = P.workoutFor(k), m = P.mission(k);
+    let t;
+    if (m.full) t = 'Missão diária concluída. O PB está orgulhoso.';
+    else if (w && !P.trainedOn(k)) t = 'Uma dungeon foi aberta: ' + D.WORKOUTS[w].name + '. Recompensa: até +' + (100 + D.WORKOUTS[w].ex.reduce((a, e) => a + e.sets * 10, 0)) + ' XP.';
+    else if (!w) t = 'Dia de descanso. Recuperação também é treino — hidrate-se e durma bem.';
+    else t = 'Continue. Complete a missão diária para ganhar +50 XP.';
+    if (P.isDeload(k)) t = 'Semana de deload ativa: cargas mais leves, sem perda de XP por queda de desempenho. ' + t;
+    return '<div class="sys"><b>[SISTEMA]</b>' + esc(t) + '</div>';
+  }
+  function vHome() {
+    const k = P.today(), c = lastC || P.compute(), w = P.workoutFor(k), m = P.mission(k);
+    const rem = dueReminders(k);
+    const ws = P.weekStart(k);
+    let week = '';
+    for (let i = 0; i < 7; i++) {
+      const d = P.addDays(ws, i), wk = P.workoutFor(d), st = P.dayStatus(d);
+      const cls = (P.trainedOn(d) ? 'done' : st === 'missed' ? 'miss' : st === 'potion' ? 'pot' : '') + (d === k ? ' now' : '');
+      week += '<div class="wd ' + cls + '">' + WD[P.parse(d).getDay()] + '<b>' + (wk ? D.WORKOUTS[wk].name : '—') + '</b>' + (P.trainedOn(d) ? '✓' : st === 'missed' ? '✗' : '&nbsp;') + '</div>';
+    }
+    const pct = Math.round(c.into / c.need * 100);
+    const done = w && P.sessionsOn(k).some(P.sessComplete);
+    return '<div class="scr">' +
+      '<div class="top"><div class="av"></div><div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b></div>' +
+      '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
+      sysMsg(k) +
+      (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
+      '<div class="hero' + (w ? '' : ' rest') + '"><div class="art"></div><div class="tx">' +
+      '<span class="pill">' + (w ? '⚔️ Dungeon do dia' : '🌙 Descanso') + '</span>' +
+      '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
+      '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn white">✓ Concluída</span>' : '<button class="btn white" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn white" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
+      '<div class="sec">Semana <small>' + P.streak() + ' 🔥 sequência</small></div><div class="week">' + week + '</div>' +
+      '<div class="sec">Missão diária <small>' + m.done + '/' + m.total + ' · +50 XP</small></div><div class="card" style="margin-top:0">' +
+      m.items.map(i => '<div class="q ' + (i.ok ? 'ok' : '') + '" onclick="A.quest(\'' + i.id + '\')"><div class="ck">' + (i.ok ? '✓' : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + esc(i.info) + '</em></div>').join('') +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(m.pct * 100) + '%"></i></div></div>' +
+      '<div class="sec">Status <small onclick="A.go(\'pb\')">ver tudo ›</small></div><div class="card stat" style="margin-top:0">' +
+      '<div class="ring" style="background:conic-gradient(var(--ac) ' + pct + '%,var(--line) 0)"><div>NÍVEL<b>' + c.level + '</b>' + c.rank.letter + (c.rank.div ? ' · ' + c.rank.div : '') + '</div></div>' +
+      '<div class="bubs"><div class="bub">XP<b>' + c.into + '/' + c.need + '</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div>' +
+      '<div class="bub">Poções<b>' + P.potionsLeft() + ' 🧪</b></div><div class="bub">Recordes<b>' + c.prs.length + ' 🏆</b></div></div></div>' +
+      '</div>';
+  }
+  function estMin(w) { return Math.round(D.WORKOUTS[w].ex.reduce((a, e) => a + e.sets * (e.rest + 45), 0) / 60 / 5) * 5; }
+
+  // ---------- Treino (escolha) ----------
+  function vTrain() {
+    const k = P.today(), w = P.workoutFor(k);
+    const keys = Object.keys(D.WORKOUTS);
+    const recent = [...S().sessions].reverse().slice(0, 5);
+    return '<div class="scr"><div class="h1">Treino</div><p class="mut" style="font-size:13px">Escolha a dungeon. Hoje: <b class="ac">' + (w ? D.WORKOUTS[w].name : 'descanso') + '</b></p>' +
+      keys.map(x => { const W = D.WORKOUTS[x]; return '<div class="card row" onclick="A.preview(\'' + x + '\')"><div class="grow"><div style="font-weight:700;font-size:17px">' + W.name + (x === w ? ' <span class="pill" style="margin-left:6px">hoje</span>' : '') + '</div><div class="mut" style="font-size:12px">' + W.groups + ' · ' + W.ex.length + ' exerc. · ~' + estMin(x) + ' min</div></div><button class="btn" onclick="event.stopPropagation();A.start(\'' + x + '\')">▸</button></div>'; }).join('') +
+      '<div class="sec">Últimos treinos</div>' +
+      (recent.length ? '<div class="card" style="margin-top:0">' + recent.map(s => '<div class="list-i" onclick="A.dayDetail(\'' + s.date + '\')"><span class="grow"><b>' + esc(s.name) + '</b> <span class="mut" style="font-size:12px">' + fdate(s.date) + ' · ' + Math.round((s.end - s.start) / 60000) + ' min</span></span><span class="' + ((s.xp || 0) >= 0 ? 'ac' : 'bad') + ' hud">' + ((s.xp || 0) >= 0 ? '+' : '') + (s.xp || 0) + ' XP</span></div>').join('') + '</div>' : '<div class="empty">Nenhum treino ainda. A primeira dungeon te espera.</div>') +
+      '</div>';
+  }
+  function fdate(k) { const d = P.parse(k); return WD[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1); }
+  function preview(wKey) {
+    const ps = P.planned(wKey);
+    sheet('<h3>' + D.WORKOUTS[wKey].name + '</h3><p class="mut" style="font-size:13px">' + D.WORKOUTS[wKey].groups + '</p>' +
+      ps.map(p => { const sg = P.suggestion(p); return '<div class="list-i"><span class="grow">' + esc(p.name) + (p.bi ? ' <span class="tag bi">bi-set</span>' : '') + '<br><span class="mut" style="font-size:12px">' + p.sets + '×' + p.min + '–' + p.max + ' · RIR ' + p.rir + ' · ' + p.rest + 's</span></span><span class="hud">' + (p.unit === 'pc' || sg.w === 0 ? 'PC' : sg.w ? fmt(sg.w) + ' kg' : '—') + '</span></div>'; }).join('') +
+      '<button class="btn w" style="margin-top:14px" onclick="A.start(\'' + wKey + '\')">Iniciar ▸</button>');
+  }
+
+  // ---------- Treino ativo ----------
+  let wakeLock = null;
+  async function wake() { try { if ('wakeLock' in navigator && S().active) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); timerRender(); } });
+
+  function start(wKey) {
+    close();
+    if (S().active) { render(); return; }
+    const k = P.today();
+    let firstComp = true;
+    const ex = P.planned(wKey).map(p => {
+      const sg = P.suggestion(p);
+      const w = p.unit === 'pc' ? 0 : sg.w;
+      const lastR = sg.last ? sg.last.sets.map(s => s.r) : [];
+      const log = [];
+      if (p.comp && firstComp && w) { P.warmups(p, w).forEach(x => log.push({ w: x.w, r: x.r, done: false, warm: true })); firstComp = false; }
+      for (let i = 0; i < p.sets; i++) log.push({ w: w == null ? '' : w, r: sg.up ? p.min : '', ph: lastR[i] || p.max, done: false });
+      return { id: p.id, name: p.name, grp: p.grp, sets: p.sets, min: p.min, max: p.max, rir: p.rir, rest: p.rest, unit: p.unit, each: p.each, bi: p.bi || null, up: sg.up, last: sg.last ? sg.last.sets.map(s => fmt(s.w) + '×' + s.r).join(' · ') : null, log };
+    });
+    S().active = { id: 'S' + Date.now(), wKey, name: D.WORKOUTS[wKey].name, date: k, start: Date.now(), deload: P.isDeload(k), ex, timer: null };
+    P.save(); wake(); window.scrollTo(0, 0); render();
+    toast('Dungeon ' + D.WORKOUTS[wKey].name + ' iniciada. Boa caçada.');
+  }
+  function vWorkout() {
+    const a = S().active;
+    const tot = a.ex.reduce((x, e) => x + e.sets, 0), dn = a.ex.reduce((x, e) => x + e.log.filter(l => l.done && !l.warm).length, 0);
+    return '<div class="scr" style="padding-top:0"><div class="wk-head"><div class="row"><button class="ibtn" style="margin:0" onclick="A.quit()">✕</button><div class="grow"><div class="h1" style="font-size:26px">' + esc(a.name) + (a.deload ? ' <span class="tag">DELOAD</span>' : '') + '</div>' +
+      '<div class="mut hud" style="font-size:12px"><span id="elapsed">' + elapsed() + '</span> · ' + dn + '/' + tot + ' séries</div></div><button class="btn" onclick="A.finish()">Finalizar</button></div>' +
+      '<div class="bar" style="margin-top:10px;height:6px"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div></div>' +
+      a.ex.map((e, i) => exCard(e, i)).join('') +
+      '<button class="btn ghost w" style="margin-top:16px" onclick="A.finish()">Finalizar treino</button><div style="height:90px"></div></div>';
+  }
+  function elapsed() { const s = Math.floor((Date.now() - S().active.start) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function exCard(e, i) {
+    const all = e.log.filter(l => !l.warm).every(l => l.done);
+    const pc = e.unit === 'pc';
+    let n = 0;
+    return '<div class="ex' + (all ? ' doneex' : '') + '" id="ex' + i + '"><div class="row" style="align-items:flex-start"><div class="grow"><h3>' + (i + 1) + '. ' + esc(e.name) + '</h3>' +
+      '<div class="meta">' + e.sets + '×' + e.min + '–' + e.max + (e.each ? ' (cada lado)' : '') + ' · RIR ' + e.rir + ' · descanso ' + e.rest + 's</div>' +
+      (e.up ? '<span class="tag up">▲ subir carga</span>' : '') + (e.bi ? '<span class="tag bi">BI-SET ' + e.bi + '</span>' : '') + (e.last ? '<span class="tag">última: ' + e.last + '</span>' : '') +
+      '</div><button class="info" onclick="A.tip(\'' + e.id + '\')">i</button></div>' +
+      '<div class="hdr"><span>#</span><span>' + (pc ? 'extra kg' : 'kg') + '</span><span>reps</span><span></span></div>' +
+      e.log.map((l, j) => { if (!l.warm) n++; return '<div class="set' + (l.warm ? ' warm' : '') + (l.done ? ' done' : '') + '"><span class="n">' + (l.warm ? 'AQ' : n) + '</span>' +
+        '<div class="u"><input inputmode="decimal" value="' + esc(fmt(num(l.w))) + '" placeholder="' + (pc ? '0' : '—') + '" onchange="A.setv(' + i + ',' + j + ',\'w\',this.value)"></div>' +
+        '<div class="u"><input inputmode="numeric" value="' + esc(l.r) + '" placeholder="' + esc(l.ph || '') + '" onchange="A.setv(' + i + ',' + j + ',\'r\',this.value)"></div>' +
+        '<button class="go" onclick="A.check(' + i + ',' + j + ')">✓</button></div>'; }).join('') +
+      '<div class="row" style="margin-top:8px;gap:6px"><button class="chip" onclick="A.addSet(' + i + ')">+ série</button>' + (e.log.length > 1 ? '<button class="chip" onclick="A.delSet(' + i + ')">− série</button>' : '') + '<span class="grow"></span><button class="chip" onclick="A.timer(' + e.rest + ')">⏱ ' + e.rest + 's</button></div></div>';
+  }
+  function setv(i, j, f, v) { const l = S().active.ex[i].log[j]; l[f] = f === 'r' ? (parseInt(v) || '') : (num(v) == null ? '' : num(v)); P.save(); }
+  function check(i, j) {
+    audio();
+    const a = S().active, e = a.ex[i], l = e.log[j];
+    if (!l.done) {
+      if (l.r === '' || l.r == null) l.r = +l.ph || e.max;
+      if (l.w === '' || l.w == null) l.w = 0;
+      l.done = true;
+      const partner = e.bi && a.ex[i + 1] && a.ex[i + 1].bi === e.bi;
+      if (!l.warm && partner) toast('Bi-set: vá direto para ' + a.ex[i + 1].name);
+      else startTimer(l.warm ? 60 : e.rest);
+      if (!l.warm && l.r < e.min) toast('Abaixo da faixa (' + e.min + '–' + e.max + '). Considere reduzir a carga.', 'red');
+    } else l.done = false;
+    P.save(); render();
+  }
+  function addSet(i) { const e = S().active.ex[i], last = e.log[e.log.length - 1]; e.log.push({ w: last ? last.w : '', r: '', ph: e.max, done: false }); e.sets++; P.save(); render(); }
+  function delSet(i) { const e = S().active.ex[i]; const idx = e.log.map(l => !l.warm).lastIndexOf(true); if (idx >= 0 && e.sets > 1) { e.log.splice(idx, 1); e.sets--; } P.save(); render(); }
+  function quit() {
+    sheet('<h3>Sair da dungeon?</h3><p class="mut" style="margin:8px 0 14px;font-size:14px">Você pode salvar o que fez até agora (séries não feitas contam −15 XP cada) ou descartar.</p>' +
+      '<button class="btn w" onclick="A.finish()">Salvar e finalizar</button><button class="btn red w" style="margin-top:8px" onclick="A.discard()">Descartar treino</button><button class="btn ghost w" style="margin-top:8px" onclick="A.close()">Continuar treinando</button>');
+  }
+  function discard() { S().active = null; P.save(); close(); stopTimer(); render(); }
+  function finish() {
+    const a = S().active;
+    const tot = a.ex.reduce((x, e) => x + e.sets, 0), dn = a.ex.reduce((x, e) => x + e.log.filter(l => l.done && !l.warm).length, 0);
+    const vol = a.ex.reduce((x, e) => x + e.log.filter(l => l.done && !l.warm).reduce((y, l) => y + (+l.w || 0) * (+l.r || 0), 0), 0);
+    sheet('<h3>Finalizar ' + esc(a.name) + '</h3><div class="row" style="margin-top:12px"><div class="card grow center" style="margin:0"><div class="big">' + dn + '/' + tot + '</div><div class="mut" style="font-size:11px">séries</div></div><div class="card grow center" style="margin:0"><div class="big">' + Math.round(vol) + '</div><div class="mut" style="font-size:11px">volume kg</div></div><div class="card grow center" style="margin:0"><div class="big">' + elapsed().split(':')[0] + '</div><div class="mut" style="font-size:11px">min</div></div></div>' +
+      (dn < tot ? '<div class="sys red"><b>[AVISO]</b>' + (tot - dn) + ' séries não feitas: −' + (tot - dn) * 15 + ' XP e sem bônus de dungeon concluída.</div>' : '<div class="sys"><b>[SISTEMA]</b>Dungeon completa! +100 XP de bônus.</div>') +
+      '<label class="lb">Cardio feito agora (min)</label><div class="row"><input class="in" id="fcm" inputmode="numeric" placeholder="' + S().settings.cardio + '"><select class="in" id="fct" style="width:48%">' + D.CARDIO_TYPES.map(t => '<option>' + t + '</option>').join('') + '</select></div>' +
+      '<label class="lb">Como foi? (diário)</label><input class="in" id="fnote" placeholder="Opcional">' +
+      '<button class="btn w" style="margin-top:14px" onclick="A.save()">Salvar treino</button><button class="btn ghost w" style="margin-top:8px" onclick="A.close()">Voltar</button>');
+  }
+  function saveWorkout() {
+    const a = S().active; if (!a) return;
+    const cm = parseInt($('#fcm').value), ct = $('#fct').value, note = $('#fnote').value.trim();
+    a.end = Date.now(); delete a.timer;
+    a.ex.forEach(e => e.log.forEach(l => { l.w = +l.w || 0; l.r = +l.r || 0; delete l.ph; }));
+    S().sessions.push(a); S().active = null;
+    if (cm > 0) { const d = P.day(a.date); (d.cardio = d.cardio || []).push({ type: ct, min: cm }); }
+    if (note) { const d = P.day(a.date); d.note = (d.note ? d.note + '\n' : '') + a.name + ': ' + note; }
+    close(); stopTimer();
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    const before = lastC ? lastC.prs.length : 0;
+    const c = commit();
+    const s = S().sessions[S().sessions.length - 1];
+    const newPr = c.prs.filter(p => p.sid === s.id);
+    ui.tab = 'home'; render();
+    toast('Dungeon finalizada: ' + (s.xp >= 0 ? '+' : '') + s.xp + ' XP', s.xp >= 0 ? '' : 'red');
+    if (newPr.length) setTimeout(() => toast(newPr.length + ' novo(s) recorde(s)! ' + newPr.map(p => p.name).join(', '), 'gold', '[RECORDE]'), 400);
+    void before;
+  }
+  function tip(id) {
+    const ex = D.EX[id], t = ex.tip;
+    const h = P.history(id).slice(0, 5);
+    sheet('<h3>' + esc(ex.name) + '</h3><span class="tag">' + esc(ex.grp) + '</span>' +
+      '<div class="tipb"><b>POSIÇÃO</b>' + esc(t.setup) + '</div><div class="tipb"><b>EXECUÇÃO</b>' + esc(t.exec) + '</div><div class="tipb"><b>ONDE SENTIR</b>' + esc(t.feel) + '</div>' +
+      '<div class="tipb"><b>ERROS COMUNS</b><ul>' + t.err.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="tipb"><b>HISTÓRICO</b>' + (h.length ? h.map(x => '<div class="xpl"><span>' + fdate(x.date) + '</span><span class="hud">' + x.sets.map(s => fmt(s.w) + '×' + s.r).join(' · ') + '</span></div>').join('') : '<span class="mut">Sem registros ainda.</span>') + '</div>' +
+      '<button class="btn ghost w" style="margin-top:14px" onclick="A.close()">Fechar</button>');
+  }
+
+  // ---------- timer de descanso (baseado em timestamp: sobrevive ao app em 2º plano) ----------
+  let tInt = null, tFired = false;
+  function startTimer(sec) {
+    const a = S().active; if (!a) return;
+    a.timer = { end: Date.now() + sec * 1000, total: sec }; tFired = false; P.save(); timerRender();
+  }
+  function stopTimer() { if (S().active) { S().active.timer = null; P.save(); } const el = $('#timer'); if (el) el.remove(); clearInterval(tInt); tInt = null; }
+  function adjTimer(d) { const t = S().active && S().active.timer; if (!t) return; t.end += d * 1000; if (t.end - Date.now() > 0) tFired = false; P.save(); timerRender(); }
+  function timerRender() {
+    const t = S().active && S().active.timer;
+    let el = $('#timer');
+    if (!t) { if (el) el.remove(); clearInterval(tInt); tInt = null; return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'timer'; el.className = 'timer';
+      el.innerHTML = '<div class="t" id="tt"></div><div class="grow lb2">DESCANSO<br><span id="tl"></span></div><button class="bt" onclick="A.adj(-15)">−15</button><button class="bt" onclick="A.adj(15)">+15</button><button class="bt" onclick="A.skip()">✕</button>';
+      document.body.appendChild(el);
+    }
+    const tick = () => {
+      const tt = S().active && S().active.timer; if (!tt) return timerRender();
+      const left = Math.ceil((tt.end - Date.now()) / 1000);
+      const e2 = $('#elapsed'); if (e2) e2.textContent = elapsed();
+      if (left <= 0) {
+        $('#tt').textContent = '0:00'; $('#tl').textContent = 'Próxima série!'; el.classList.add('end');
+        if (!tFired) { tFired = true; beep(); const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 900); }
+        if (left < -20) stopTimer();
+        return;
+      }
+      el.classList.remove('end');
+      $('#tt').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      $('#tl').textContent = 'de ' + tt.total + 's';
+    };
+    tick();
+    if (!tInt) tInt = setInterval(tick, 250);
+  }
+  setInterval(() => { const e2 = $('#elapsed'); if (e2 && S().active) e2.textContent = elapsed(); }, 1000);
+
+  // ---------- Registros ----------
+  function vLog() {
+    const k = ui.logDay, d = P.peekDay(k), st = S().settings, t = P.today();
+    const w = P.water(k), pr = P.protein(k), cm = P.cardioMin(k);
+    const canPotion = P.workoutFor(k) && !P.trainedOn(k) && !d.potion && k <= t && k >= S().profile.startDate;
+    const r = d.ready || {};
+    return '<div class="scr"><div class="h1">Registros</div>' +
+      '<div class="datebar" style="margin-top:10px"><button onclick="A.logDay(-1)">‹</button><b>' + (k === t ? 'Hoje · ' : '') + fdate(k) + '</b><button onclick="A.logDay(1)"' + (k >= t ? ' disabled style="opacity:.3"' : '') + '>›</button></div>' +
+      // água
+      '<div class="card"><div class="row"><span style="font-size:22px">💧</span><div class="grow"><div class="mut" style="font-size:12px">Água</div><div class="big">' + fmt(w / 1000) + '<small class="mut" style="font-size:18px"> / ' + fmt(st.water / 1000) + ' L</small></div></div></div>' +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, w / st.water * 100) + '%"></i></div>' +
+      '<div class="qbtns"><button class="qbtn p" onclick="A.add(\'water\',250)">+250</button><button class="qbtn p" onclick="A.add(\'water\',500)">+500</button><button class="qbtn p" onclick="A.add(\'water\',750)">+750</button><button class="qbtn" onclick="A.add(\'water\',-250)">−250</button></div></div>' +
+      // proteína
+      '<div class="card"><div class="row"><span style="font-size:22px">🥩</span><div class="grow"><div class="mut" style="font-size:12px">Proteína</div><div class="big">' + pr + '<small class="mut" style="font-size:18px"> / ' + st.protein + ' g</small></div></div></div>' +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, pr / st.protein * 100) + '%"></i></div>' +
+      '<div class="qbtns"><button class="qbtn p" onclick="A.add(\'protein\',10)">+10</button><button class="qbtn p" onclick="A.add(\'protein\',25)">+25</button><button class="qbtn p" onclick="A.add(\'protein\',40)">+40</button><button class="qbtn" onclick="A.add(\'protein\',-10)">−10</button></div>' +
+      '<p class="mut" style="font-size:11px;margin-top:8px">Refeições com foto + IA PB chegam na v1.5.</p></div>' +
+      // cardio
+      '<div class="card"><div class="row"><span style="font-size:22px">🏃</span><div class="grow"><div class="mut" style="font-size:12px">Cardio</div><div class="big">' + cm + '<small class="mut" style="font-size:18px"> / ' + (P.penaltyFor(k) ? P.penaltyFor(k).need : (P.workoutFor(k) ? st.cardio : 0)) + ' min</small></div></div><button class="btn" onclick="A.cardio()">+ Cardio</button></div>' +
+      (d.cardio && d.cardio.length ? d.cardio.map((c, i) => '<div class="list-i"><span class="grow">' + esc(c.type) + '</span><b>' + c.min + ' min</b><button class="x" onclick="A.delCardio(' + i + ')">✕</button></div>').join('') : '') + '</div>' +
+      // sono
+      '<div class="card"><div class="row"><span style="font-size:22px">😴</span><div class="grow"><div class="mut" style="font-size:12px">Sono (noite anterior)</div></div></div>' +
+      '<div class="row" style="margin-top:6px"><div class="grow"><label class="lb">Horas</label><input class="in" inputmode="decimal" value="' + (d.sleep ? fmt(d.sleep.h) : '') + '" placeholder="7,5" onchange="A.sleep(\'h\',this.value)"></div>' +
+      '<div class="grow"><label class="lb">Qualidade</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (d.sleep && +d.sleep.q === q ? ' on' : '') + '" style="padding:9px 0;flex:1;justify-content:center" onclick="A.sleep(\'q\',' + q + ')">' + q + '</button>').join('') + '</div></div></div></div>' +
+      // prontidão
+      '<div class="card"><div class="row"><span style="font-size:22px">⚡</span><div class="grow"><div class="mut" style="font-size:12px">Check-in de prontidão</div></div>' + (r.e ? '<b class="hud ' + (readyScore(r) >= 60 ? 'ok' : 'bad') + '">' + readyScore(r) + '%</b>' : '') + '</div>' +
+      [['e', 'Energia'], ['m', 'Disposição'], ['s', 'Dor muscular (5 = nenhuma)']].map(([f, lb]) => '<label class="lb">' + lb + '</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (+r[f] === q ? ' on' : '') + '" style="padding:8px 0;flex:1;justify-content:center" onclick="A.ready(\'' + f + '\',' + q + ')">' + q + '</button>').join('') + '</div>').join('') +
+      (r.e && readyScore(r) < 50 ? '<div class="sys red"><b>[SISTEMA]</b>Prontidão baixa. Treine, mas pode fazer RIR 2–3 hoje.</div>' : '') + '</div>' +
+      // corpo
+      '<div class="card"><div class="row"><span style="font-size:22px">⚖️</span><div class="grow"><div class="mut" style="font-size:12px">Corpo</div></div><button class="chip" onclick="A.measures()">📏 Medidas</button></div>' +
+      '<div class="row"><div class="grow"><label class="lb">Peso (kg)</label><input class="in" inputmode="decimal" value="' + fmt(d.weight) + '" placeholder="' + fmt(lastVal('weight') || S().profile.weight) + '" onchange="A.val(\'weight\',this.value)"></div>' +
+      '<div class="grow"><label class="lb">Cintura (cm) · semanal</label><input class="in" inputmode="decimal" value="' + fmt(d.waist) + '" placeholder="' + fmt(lastVal('waist')) + '" onchange="A.val(\'waist\',this.value)"></div></div>' +
+      '<div class="row"><div class="grow"><label class="lb">Passos</label><input class="in" inputmode="numeric" value="' + (d.steps || '') + '" placeholder="' + st.steps + '" onchange="A.val(\'steps\',this.value)"></div><div class="grow"></div></div></div>' +
+      // diário
+      '<div class="card"><div class="row"><span style="font-size:22px">📖</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + esc(tg) + '</button>').join('') + '</div>' +
+      '<textarea class="in" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" onchange="A.note(this.value)">' + esc(d.note || '') + '</textarea></div>' +
+      // poção
+      (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">🧪</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
+      (d.potion ? '<div class="sys"><b>[POÇÃO]</b>Poção usada neste dia. <u onclick="A.unpotion()">desfazer</u></div>' : '') +
+      '</div>';
+  }
+  const readyScore = r => Math.round(((+r.e || 3) + (+r.m || 3) + (+r.s || 3)) / 15 * 100);
+  function lastVal(f) { const ks = Object.keys(S().days).sort().reverse(); for (const k of ks) if (S().days[k][f]) return S().days[k][f]; return null; }
+  function add(f, n) { const d = P.day(ui.logDay); d[f] = Math.max(0, (d[f] || 0) + n); commit(); render(); }
+  function val(f, v) { const d = P.day(ui.logDay); const n = num(v); if (n == null) delete d[f]; else d[f] = n; if (f === 'weight' && n && ui.logDay === P.today()) S().profile.weight = n; commit(true); }
+  function sleep(f, v) { const d = P.day(ui.logDay); d.sleep = d.sleep || {}; d.sleep[f] = f === 'h' ? num(v) : v; commit(); render(); }
+  function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; P.save(); render(); }
+  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); P.save(); render(); }
+  function note(v) { P.day(ui.logDay).note = v; P.save(); }
+  function cardio() {
+    sheet('<h3>Registrar cardio</h3><label class="lb">Tipo</label><div class="row" style="flex-wrap:wrap;gap:6px" id="ctypes">' + D.CARDIO_TYPES.map((t, i) => '<button class="chip' + (i === 1 ? ' on' : '') + '" onclick="document.querySelectorAll(\'#ctypes .chip\').forEach(c=>c.classList.remove(\'on\'));this.classList.add(\'on\')">' + t + '</button>').join('') + '</div>' +
+      '<label class="lb">Minutos</label><input class="in" id="cmin" inputmode="numeric" placeholder="' + S().settings.cardio + '"><button class="btn w" style="margin-top:14px" onclick="A.saveCardio()">Salvar</button>');
+  }
+  function saveCardio() { const m = parseInt($('#cmin').value) || S().settings.cardio; const t = $('#ctypes .on').textContent; const d = P.day(ui.logDay); (d.cardio = d.cardio || []).push({ type: t, min: m }); close(); commit(); render(); }
+  function delCardio(i) { P.day(ui.logDay).cardio.splice(i, 1); commit(); render(); }
+  function potion() { P.day(ui.logDay).potion = true; commit(); render(); toast('Poção usada. Sequência protegida.', 'gold', '[POÇÃO]'); }
+  function unpotion() { delete P.day(ui.logDay).potion; commit(); render(); }
+  function measures() {
+    const last = S().measures[S().measures.length - 1] || {};
+    const F = [['chest', 'Peito'], ['arm', 'Braço (contraído)'], ['shoulders', 'Ombros'], ['thigh', 'Coxa']];
+    sheet('<h3>Medidas mensais (cm)</h3>' + F.map(([f, lb]) => '<label class="lb">' + lb + (last[f] ? ' · última: ' + fmt(last[f]) : '') + '</label><input class="in" id="m_' + f + '" inputmode="decimal">').join('') +
+      '<button class="btn w" style="margin-top:14px" onclick="A.saveMeasures()">Salvar</button>' +
+      (S().measures.length ? '<div class="sec">Histórico</div>' + [...S().measures].reverse().map(m => '<div class="xpl"><span>' + fdate(m.date) + '</span><span class="hud">' + F.map(([f]) => m[f] ? fmt(m[f]) : '—').join(' · ') + '</span></div>').join('') : ''));
+  }
+  function saveMeasures() { const m = { date: P.today() }; ['chest', 'arm', 'shoulders', 'thigh'].forEach(f => { const n = num($('#m_' + f).value); if (n) m[f] = n; }); if (Object.keys(m).length > 1) S().measures.push(m); P.save(); close(); toast('Medidas salvas.'); }
+
+  // ---------- Calendário ----------
+  function vCal() {
+    const head = '<div class="row"><div class="h1 grow">Calendário</div><button class="chip' + (ui.calView === 'mes' ? ' on' : '') + '" onclick="A.calView(\'mes\')">Mês</button><button class="chip' + (ui.calView === 'ano' ? ' on' : '') + '" onclick="A.calView(\'ano\')">Ano</button></div>';
+    return '<div class="scr">' + head + (ui.calView === 'mes' ? calMonth() : calYear()) + '</div>';
+  }
+  function calMonth() {
+    const [y, m] = ui.calMonth.split('-').map(Number);
+    const first = new Date(y, m - 1, 1), off = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate();
+    let cells = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => '<div class="wh">' + x + '</div>').join('');
+    for (let i = 0; i < off; i++) cells += '<div></div>';
+    let tr = 0, vol = 0, cmt = 0;
+    for (let d = 1; d <= days; d++) {
+      const k = P.dk(new Date(y, m - 1, d)), st = P.dayStatus(k);
+      if (P.trainedOn(k)) tr++;
+      cmt += P.cardioMin(k);
+      P.sessionsOn(k).forEach(s => s.ex.forEach(e => e.log.forEach(l => { if (l.done && !l.warm) vol += l.w * l.r; })));
+      cells += '<div class="cd ' + st + (k === P.today() ? ' today' : '') + '" onclick="A.dayDetail(\'' + k + '\')">' + d + '<i></i></div>';
+    }
+    const c = lastC || P.compute();
+    const mxp = c.log.filter(x => x.k.startsWith(ui.calMonth)).reduce((a, x) => a + x.xp, 0);
+    return '<div class="datebar" style="margin-top:12px"><button onclick="A.calMove(-1)">‹</button><b>' + MES[m - 1] + ' ' + y + '</b><button onclick="A.calMove(1)">›</button></div>' +
+      '<div class="cal">' + cells + '</div>' +
+      '<div class="legend"><span style="--c:var(--ok)">Missão 100%</span><span style="--c:var(--warn)">Parcial</span><span style="--c:var(--bad)">Faltou</span><span style="--c:var(--ac)">Descanso</span><span style="--c:var(--pur)">Poção</span></div>' +
+      '<div class="sec">Resumo do mês</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + tr + '</b></div><div class="bub">Volume<b>' + (vol >= 1000 ? fmt(vol / 1000) + 't' : Math.round(vol)) + '</b></div><div class="bub">Cardio<b>' + cmt + "'</b></div><div class=\"bub\">XP<b class=\"" + (mxp >= 0 ? '' : 'bad') + '">' + mxp + '</b></div></div>' +
+      weekSummary();
+  }
+  function weekSummary() {
+    const ws = P.weekStart(P.today());
+    let done = 0, sched = 0, cm = 0, wt = 0, sl = [];
+    for (let i = 0; i < 7; i++) { const k = P.addDays(ws, i); if (P.workoutFor(k)) { sched++; if (P.trainedOn(k)) done++; } cm += P.cardioMin(k); wt += P.water(k); const d = P.peekDay(k); if (d.sleep && d.sleep.h) sl.push(+d.sleep.h); }
+    return '<div class="sec">Esta semana</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + done + '/' + sched + '</b></div><div class="bub">Cardio<b>' + cm + "'</b></div><div class=\"bub\">Água<b>" + fmt(wt / 1000) + 'L</b></div><div class="bub">Sono<b>' + (sl.length ? P.fmtH(sl.reduce((a, b) => a + b, 0) / sl.length) : '—') + '</b></div></div>';
+  }
+  function calYear() {
+    const y = +ui.calMonth.slice(0, 4);
+    let out = '<div class="datebar" style="margin-top:12px"><button onclick="A.calMove(-12)">‹</button><b>' + y + '</b><button onclick="A.calMove(12)">›</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">';
+    for (let m = 0; m < 12; m++) {
+      const days = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
+      let g = '', tr = 0;
+      for (let i = 0; i < off; i++) g += '<span></span>';
+      for (let d = 1; d <= days; d++) { const k = P.dk(new Date(y, m, d)), st = P.dayStatus(k); if (P.trainedOn(k)) tr++; g += '<span class="cd ' + st + '" style="border-radius:3px;aspect-ratio:1"></span>'; }
+      out += '<div class="card" style="margin:0;padding:9px" onclick="A.calOpen(\'' + y + '-' + String(m + 1).padStart(2, '0') + '\')"><div style="font-size:11px;font-weight:600;display:flex;justify-content:space-between">' + MES[m].slice(0, 3) + '<span class="ac">' + (tr || '') + '</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px">' + g + '</div></div>';
+    }
+    return out + '</div>';
+  }
+  function dayDetail(k) {
+    const d = P.peekDay(k), m = P.mission(k), c = lastC || P.compute();
+    const xp = c.log.filter(x => x.k === k), tot = xp.reduce((a, x) => a + x.xp, 0);
+    const sets = xp.filter(x => !x.txt).length;
+    const ss = P.sessionsOn(k);
+    sheet('<h3>' + fdate(k) + ' <span class="hud ' + (tot >= 0 ? 'ac' : 'bad') + '" style="font-size:15px;float:right">' + (tot >= 0 ? '+' : '') + tot + ' XP</span></h3>' +
+      '<div style="margin-top:8px">' + m.items.map(i => '<div class="q ' + (i.ok ? 'ok' : '') + '"><div class="ck">' + (i.ok ? '✓' : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + esc(i.info) + '</em></div>').join('') + '</div>' +
+      ss.map(s => '<div class="sec">' + esc(s.name) + ' <small>' + Math.round((s.end - s.start) / 60000) + ' min</small></div>' + s.ex.map(e => { const l = e.log.filter(x => x.done && !x.warm); return l.length ? '<div class="xpl"><span>' + esc(e.name) + '</span><span class="hud" style="font-size:12px">' + l.map(x => fmt(x.w) + '×' + x.r).join(' · ') + '</span></div>' : ''; }).join('')).join('') +
+      (d.weight || d.waist || d.steps ? '<div class="sec">Corpo</div><div class="mut" style="font-size:13px">' + [d.weight && fmt(d.weight) + ' kg', d.waist && 'cintura ' + fmt(d.waist) + ' cm', d.steps && d.steps + ' passos'].filter(Boolean).join(' · ') + '</div>' : '') +
+      (d.note || (d.tags && d.tags.length) ? '<div class="sec">Diário</div><div style="font-size:13px">' + esc((d.tags || []).join(' ')) + '<br>' + esc(d.note || '').replace(/\n/g, '<br>') + '</div>' : '') +
+      (xp.length ? '<div class="sec">XP do dia</div>' + (sets ? '<div class="xpl"><span>' + sets + ' séries feitas</span><span class="ac hud">+' + sets * 10 + '</span></div>' : '') + xp.filter(x => x.txt).map(x => '<div class="xpl"><span>' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '') +
+      '<button class="btn ghost w" style="margin-top:14px" onclick="A.editDay(\'' + k + '\')">Editar registros deste dia</button>');
+  }
+
+  // ---------- PB ----------
+  function vPB() {
+    const c = lastC || P.compute(), a = P.attrs(), st = P.stats();
+    const L = { FOR: 'Força', VIT: 'Vitalidade', AGI: 'Agilidade', SEN: 'Percepção', INT: 'Inteligência' };
+    const H = { FOR: 'cargas dos exercícios principais vs metas', VIT: 'treinos feitos nos últimos 28 dias', AGI: 'cardio dos últimos 7 dias (meta 150 min)', SEN: 'média de sono em 14 dias', INT: 'metas de água e proteína em 14 dias' };
+    const stage = c.level >= 35 ? 'Guardião' : c.level >= 10 ? 'Jovem' : 'Filhote';
+    const hist = [...c.log].filter(x => x.txt).reverse().slice(0, 25);
+    const ws = P.weekStart(P.today()), dl = P.isDeload(P.today());
+    return '<div class="scr"><div class="row"><div class="h1 grow">PB</div><span class="hud mut" style="font-size:12px">DRAGÃO SOMBRA · ' + stage.toUpperCase() + '</span></div>' +
+      '<div class="pbhero"><div class="art"></div><div class="ov2"><div class="row"><div class="grow"><div class="hud ac" style="font-size:12px">' + c.rank.label.toUpperCase() + '</div><div class="h1" style="font-size:44px">NÍVEL ' + c.level + '</div></div><div class="center"><div class="big">' + c.total + '</div><div class="mut" style="font-size:10px">XP TOTAL</div></div></div>' +
+      '<div class="bar"><i style="width:' + Math.round(c.into / c.need * 100) + '%"></i></div><div class="mut hud" style="font-size:11px;margin-top:4px">' + c.into + ' / ' + c.need + ' XP para o nível ' + (c.level + 1) + '</div></div></div>' +
+      '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
+      '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmt(st.vol / 1000) + 't</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
+      '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
+      '<div class="sec">Sistema</div><div class="card" style="margin-top:0;padding:4px 14px">' +
+      '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.loads()"><span>🏋️</span><span>Cargas iniciais</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.reminders()"><span>⏰</span><span>Lembretes</span><span>' + S().reminders.length + '</span></button>' +
+      '<button class="menu-i" onclick="A.rules()"><span>📜</span><span>Regras do Sistema</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.backup()"><span>💾</span><span>Backup e exportação</span><span>›</span></button>' +
+      '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v1 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
+  }
+  function deload() {
+    const ws = P.weekStart(P.today()), a = S().deloadWeeks, i = a.indexOf(ws);
+    if (i >= 0) a.splice(i, 1); else a.push(ws);
+    commit(true); render(); toast(i >= 0 ? 'Deload desativado.' : 'Deload ativado nesta semana: use ~60% do volume e cargas um pouco menores.');
+  }
+  function settings() {
+    const p = S().profile, s = S().settings;
+    const f = (id, lb, v, im) => '<label class="lb">' + lb + '</label><input class="in" id="' + id + '" value="' + esc(v) + '" inputmode="' + (im || 'decimal') + '">';
+    sheet('<h3>Perfil e metas</h3>' + f('s_name', 'Nome de caçador', p.name, 'text') + '<div class="row"><div class="grow">' + f('s_weight', 'Peso (kg)', fmt(p.weight)) + '</div><div class="grow">' + f('s_height', 'Altura (cm)', p.height) + '</div></div>' +
+      '<div class="row"><div class="grow">' + f('s_water', 'Água (ml)', s.water) + '</div><div class="grow">' + f('s_protein', 'Proteína (g)', s.protein) + '</div></div>' +
+      '<div class="row"><div class="grow">' + f('s_cardio', 'Cardio dia de treino (min)', s.cardio) + '</div><div class="grow">' + f('s_steps', 'Passos', s.steps) + '</div></div>' +
+      f('s_kcal', 'Calorias (referência)', s.kcal) +
+      '<label class="lb">Início da contagem (XP e penalidades)</label><input class="in" id="s_start" type="date" value="' + p.startDate + '">' +
+      '<button class="btn w" style="margin-top:14px" onclick="A.saveSettings()">Salvar</button>');
+  }
+  function saveSettings() {
+    const p = S().profile, s = S().settings, v = id => $('#' + id).value;
+    p.name = v('s_name').trim() || p.name; p.weight = num(v('s_weight')) || p.weight; p.height = num(v('s_height')) || p.height;
+    ['water', 'protein', 'cardio', 'steps', 'kcal'].forEach(x => { const n = num(v('s_' + x)); if (n != null) s[x] = n; });
+    if (v('s_start')) p.startDate = v('s_start');
+    close(); commit(true); render(); toast('Configurações salvas.');
+  }
+  function loads() {
+    let html = '<h3>Cargas iniciais</h3><p class="mut" style="font-size:12px;margin-top:4px">Usadas só até o primeiro registro de cada exercício. Depois, o Sistema sugere com base no histórico.</p>';
+    for (const w in D.WORKOUTS) {
+      html += '<div class="sec">' + D.WORKOUTS[w].name + '</div>';
+      P.planned(w).forEach(p => { if (p.unit !== 'pc') html += '<div class="list-i"><span class="grow">' + esc(p.name) + '</span><input class="in" style="width:90px;padding:7px" inputmode="decimal" value="' + fmt(p.load) + '" placeholder="kg" onchange="A.setLoad(\'' + p.id + '\',this.value)"></div>'; });
+    }
+    sheet(html + '<button class="btn w" style="margin-top:14px" onclick="A.close()">Pronto</button>');
+  }
+  function setLoad(id, v) { const n = num(v); S().overrides[id] = Object.assign(S().overrides[id] || {}, { load: n }); P.save(); }
+  function reminders() {
+    const r = S().reminders;
+    sheet('<h3>Lembretes</h3><p class="mut" style="font-size:12px;margin-top:4px">Aparecem no Início no dia certo. (Notificações push chegam na v1.5.)</p>' +
+      (r.length ? r.map((x, i) => '<div class="list-i"><span class="grow"><b>' + esc(x.name) + '</b><br><span class="mut" style="font-size:12px">a cada ' + x.every + ' dia(s) · desde ' + fdate(x.start) + '</span></span><button class="x" onclick="A.delRem(' + i + ')">✕</button></div>').join('') : '<div class="empty">Nenhum lembrete.</div>') +
+      '<div class="sec">Novo lembrete</div><input class="in" id="r_name" placeholder="Ex.: Medicação, creatina, medidas"><div class="row" style="margin-top:8px"><div class="grow"><label class="lb">A cada (dias)</label><input class="in" id="r_every" inputmode="numeric" value="1"></div><div class="grow"><label class="lb">Começando em</label><input class="in" id="r_start" type="date" value="' + P.today() + '"></div></div>' +
+      '<button class="btn w" style="margin-top:12px" onclick="A.addRem()">Adicionar</button>');
+  }
+  function addRem() { const n = $('#r_name').value.trim(); if (!n) return; S().reminders.push({ id: Date.now(), name: n, every: Math.max(1, parseInt($('#r_every').value) || 1), start: $('#r_start').value || P.today() }); P.save(); reminders(); render(); }
+  function delRem(i) { S().reminders.splice(i, 1); P.save(); reminders(); render(); }
+  function bell() {
+    const k = P.today(), rem = dueReminders(k), pen = P.penaltyFor(k);
+    sheet('<h3>Notificações do Sistema</h3>' + (pen ? '<div class="sys ' + (pen.done ? '' : 'red') + '"><b>[PENALIDADE]</b>' + esc(pen.task) + (pen.done ? ' — cumprida ✓' : '') + '</div>' : '') +
+      (rem.length ? rem.map(r => '<div class="sys"><b>[LEMBRETE]</b>' + esc(r.name) + '</div>').join('') : '<div class="empty">Nenhum lembrete pra hoje.</div>') +
+      '<button class="btn ghost w" style="margin-top:14px" onclick="A.close();A.reminders()">Gerenciar lembretes</button>');
+  }
+  function rules() {
+    const R = [['Série feita', '+10'], ['Carga subiu (dentro da faixa)', '+40'], ['Novo recorde (1RM estimado)', '+50'], ['Dungeon concluída', '+100'], ['Cardio', '+2/min (máx. 80)'], ['Sono ≥8h e qualidade ≥4', '+30'], ['Sono ≥7h', '+20'], ['Meta de água', '+10'], ['Meta de proteína', '+20'], ['Missão diária 100%', '+50'], ['Semana perfeita', '+300'],
+      ['Série não feita', '−15'], ['Queda de desempenho >5% (fora do deload)', '−30'], ['Sono <6h', '−20'], ['Água <50% (dia encerrado)', '−10'], ['Proteína <70% (dia encerrado)', '−10'], ['Treino perdido', '−300'], ['Penalidade não cumprida', '−200']];
+    sheet('<h3>Regras do Sistema</h3>' + R.map(([a, b]) => '<div class="xpl"><span>' + a + '</span><span class="hud ' + (b[0] === '−' ? 'bad' : 'ac') + '">' + b + '</span></div>').join('') +
+      '<div class="tipb"><b>NÍVEIS</b>Nível n exige 1500 + 200×(n−1) XP. Você pode cair de nível, mas nunca de rank.</div>' +
+      '<div class="tipb"><b>RANKS</b>E (1) · D (10) · C (20) · B (35) · A (50) · S (75), cada um com divisões III, II e I.</div>' +
+      '<div class="tipb"><b>ZONA DE PENALIDADE</b>Faltou um treino programado? No dia seguinte aparece a missão de penalidade: cardio do dia + 15 min.</div>' +
+      '<div class="tipb"><b>POÇÕES</b>2 por mês. Protegem a sequência e evitam o −300 de um treino perdido.</div>' +
+      '<div class="tipb"><b>PROGRESSÃO</b>Dupla progressão: bateu o topo da faixa em todas as séries → o Sistema sugere +2–3% de carga.</div>');
+  }
+  function backup() {
+    sheet('<h3>Backup e exportação</h3><p class="mut" style="font-size:12px;margin-top:4px">Os dados ficam salvos neste iPhone. Faça backup de vez em quando (a sincronização automática chega na v1.5).</p>' +
+      '<button class="btn w" style="margin-top:12px" onclick="A.exportJSON()">💾 Baixar backup (.json)</button>' +
+      '<button class="btn ghost w" style="margin-top:8px" onclick="A.exportCSV()">📊 Exportar treinos (.csv)</button>' +
+      '<label class="btn ghost w" style="margin-top:8px">📂 Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="A.importJSON(this)"></label>' +
+      '<button class="btn red w" style="margin-top:20px" onclick="A.reset()">Apagar todos os dados</button>');
+  }
+  function download(name, text, type) {
+    const b = new Blob([text], { type }), u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 1000);
+  }
+  function exportJSON() { download('pbsystem-backup-' + P.today() + '.json', JSON.stringify(S()), 'application/json'); }
+  function exportCSV() {
+    const rows = [['data', 'treino', 'exercicio', 'serie', 'kg', 'reps']];
+    S().sessions.forEach(s => s.ex.forEach(e => { let n = 0; e.log.forEach(l => { if (l.done && !l.warm) rows.push([s.date, s.name, e.name, ++n, l.w, l.r]); }); }));
+    download('pbsystem-treinos-' + P.today() + '.csv', rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv');
+  }
+  function importJSON(inp) {
+    const f = inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.v || !d.sessions) throw 0; P.S = Object.assign(P.defaults(), d); P.save(); close(); lastC = null; commit(true); render(); toast('Backup restaurado.'); } catch (e) { toast('Arquivo inválido.', 'red'); } };
+    rd.readAsText(f);
+  }
+  function reset() {
+    if (!confirm('Apagar TODOS os dados do PB SYSTEM? Isso não pode ser desfeito.')) return;
+    localStorage.removeItem(P.KEY); P.S = P.defaults(); P.save(); close(); lastC = null; commit(true); ui.tab = 'home'; render();
+  }
+  function quest(id) {
+    if (id === 'treino') { const w = P.workoutFor(P.today()); if (w) start(w); return; }
+    ui.logDay = P.today(); go('log');
+  }
+
+  // ---------- API global para onclick ----------
+  window.A = {
+    go, start, preview, quit, discard, finish, save: saveWorkout, tip, close, setv, check, addSet, delSet,
+    timer: s => { audio(); startTimer(s); }, adj: adjTimer, skip: stopTimer,
+    logDay: n => { const k = P.addDays(ui.logDay, n); if (k <= P.today()) { ui.logDay = k; render(); } },
+    add, val, sleep, ready, tag, note, cardio, saveCardio, delCardio, potion, unpotion, measures, saveMeasures,
+    calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
+    calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
+    editDay: k => { close(); ui.logDay = k; go('log'); },
+    deload, settings, saveSettings, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
+    toastInfo: t => toast(t, '', '[INFO]')
+  };
+
+  // ---------- boot ----------
+  lastC = P.compute();
+  if (lastC.level > S().seen.level) { S().seen.level = lastC.level; P.save(); }
+  document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.t)));
+  render();
+  if (S().active) wake();
+  // virada do dia com o app aberto
+  let curDay = P.today();
+  setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; commit(true); if (!S().active) render(); } }, 60000);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
