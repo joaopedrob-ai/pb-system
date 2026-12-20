@@ -15,15 +15,18 @@ Responda APENAS com JSON no formato:
 {"itens":[{"nome":"","porcao_g":0,"kcal":0,"proteina_g":0,"carbo_g":0,"gordura_g":0}],"total":{"kcal":0,"proteina_g":0,"carbo_g":0,"gordura_g":0},"confianca":"baixa|media|alta","comentario":"uma frase curta do PB sobre a refeição, em tom amigável"}`;
 
 async function gemini(key: string, body: unknown) {
-  const models = [Deno.env.get('GEMINI_MODEL'), 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean) as string[];
+  const models = [Deno.env.get('GEMINI_MODEL'), 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(Boolean) as string[];
   let last = '';
   for (const m of models) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
     });
-    if (r.status === 404) { last = 'model ' + m + ' not found'; continue; }
-    const d = await r.json();
-    if (!r.ok) throw new Error((d.error && d.error.message) || ('HTTP ' + r.status));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      last = (d.error && d.error.message) || ('HTTP ' + r.status);
+      if ([404, 429, 500, 503].includes(r.status)) continue; // modelo indisponível/sobrecarregado: tenta o próximo
+      throw new Error(last);
+    }
     return (d.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('');
   }
   throw new Error(last);

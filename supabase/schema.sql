@@ -26,3 +26,13 @@ create policy own_tokens on public.pb_tokens for all to authenticated using (use
 drop policy if exists own_inbox on public.pb_inbox;
 create policy own_inbox on public.pb_inbox for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select, insert, update, delete on public.pb_state, public.pb_tokens, public.pb_inbox to service_role;
+create or replace function public.pb_single_user() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from auth.users) then
+    raise exception 'Cadastros fechados neste Sistema.';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.pb_single_user() from public, anon, authenticated;
+drop trigger if exists pb_single_user on auth.users;
+create trigger pb_single_user before insert on auth.users for each row execute function public.pb_single_user();
