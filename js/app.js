@@ -252,7 +252,7 @@
     const a = S().active;
     const tot = a.ex.reduce((x, e) => x + e.sets, 0), dn = a.ex.reduce((x, e) => x + e.log.filter(l => l.done && !l.warm).length, 0);
     const vol = a.ex.reduce((x, e) => x + e.log.filter(l => l.done && !l.warm).reduce((y, l) => y + (+l.w || 0) * (+l.r || 0), 0), 0);
-    sheet('<h3>Finalizar ' + esc(a.name) + '</h3><div class="row" style="margin-top:12px"><div class="card grow center" style="margin:0"><div class="big">' + dn + '/' + tot + '</div><div class="mut" style="font-size:11px">séries</div></div><div class="card grow center" style="margin:0"><div class="big">' + Math.round(vol) + '</div><div class="mut" style="font-size:11px">volume kg</div></div><div class="card grow center" style="margin:0"><div class="big">' + elapsed().split(':')[0] + '</div><div class="mut" style="font-size:11px">min</div></div></div>' +
+    sheet('<h3>Finalizar ' + esc(a.name) + '</h3><div class="row" style="margin-top:12px"><div class="card grow center" style="margin:0"><div class="big">' + dn + '/' + tot + '</div><div class="mut" style="font-size:11px">séries</div></div><div class="card grow center" style="margin:0"><div class="big">' + fmtK(Math.round(vol)) + '</div><div class="mut" style="font-size:11px">volume kg</div></div><div class="card grow center" style="margin:0"><div class="big">' + elapsed().split(':')[0] + '</div><div class="mut" style="font-size:11px">min</div></div></div>' +
       (dn < tot ? '<div class="sys red"><b>[AVISO]</b>' + (tot - dn) + ' séries não feitas: −' + (tot - dn) * 15 + ' XP e sem bônus de dungeon concluída.</div>' : '<div class="sys"><b>[SISTEMA]</b>Dungeon completa! +100 XP de bônus.</div>') +
       '<label class="lb">Cardio feito agora (min)</label><div class="row"><input class="in" id="fcm" inputmode="numeric" placeholder="' + S().settings.cardio + '"><select class="in" id="fct" style="width:48%">' + D.CARDIO_TYPES.map(t => '<option>' + t + '</option>').join('') + '</select></div>' +
       '<label class="lb">Como foi? (diário)</label><input class="in" id="fnote" placeholder="Opcional">' +
@@ -437,7 +437,7 @@
     return '<div class="datebar" style="margin-top:12px"><button onclick="A.calMove(-1)">‹</button><b>' + MES[m - 1] + ' ' + y + '</b><button onclick="A.calMove(1)">›</button></div>' +
       '<div class="cal">' + cells + '</div>' +
       '<div class="legend"><span style="--c:var(--ok)">Missão 100%</span><span style="--c:var(--warn)">Parcial</span><span style="--c:var(--bad)">Faltou</span><span style="--c:var(--ac)">Descanso</span><span style="--c:var(--pur)">Poção</span></div>' +
-      '<div class="sec">Resumo do mês</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + tr + '</b></div><div class="bub">Volume<b>' + (vol >= 1000 ? fmt(vol / 1000) + 't' : Math.round(vol)) + '</b></div><div class="bub">Cardio<b>' + cmt + "'</b></div><div class=\"bub\">XP<b class=\"" + (mxp >= 0 ? '' : 'bad') + '">' + mxp + '</b></div></div>' +
+      '<div class="sec">Resumo do mês</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + tr + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(vol)) + ' kg' + '</b></div><div class="bub">Cardio<b>' + cmt + "'</b></div><div class=\"bub\">XP<b class=\"" + (mxp >= 0 ? '' : 'bad') + '">' + mxp + '</b></div></div>' +
       weekSummary();
   }
   function weekSummary() {
@@ -486,7 +486,7 @@
       '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="A.chat()">💬 Conversar</button><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
       '<div class="sec">Medalhas <small>' + c.medals.filter(m => m.tier >= 0).length + '/' + c.medals.length + '</small></div><div class="medals">' + c.medals.map((m, i) => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + i + ')"><span>' + m.icon + '</span><small>' + (m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>' +
       '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
-      '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmt(st.vol / 1000) + 't</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
+      '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(st.vol)) + ' kg</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
       '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
       '<div class="sec">Sistema</div><div class="card" style="margin-top:0;padding:4px 14px">' +
       '<button class="menu-i" onclick="A.account()"><span>☁️</span><span>Conta e sincronização</span><span>' + (CL.user ? '<b class="ok">ON</b>' : 'off') + '</span></button>' +
@@ -679,7 +679,7 @@
       const k = P.addDays(ws, i), w = P.workoutFor(k), st = P.dayStatus(k), m = P.mission(k), ss = P.sessionsOn(k);
       const xp = c.log.filter(x => x.k === k).reduce((a, x) => a + x.xp, 0);
       out += '<div class="card wkday ' + st + '" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><div class="grow"><b>' + fdate(k) + '</b> <span class="mut" style="font-size:12px">' + (w ? D.WORKOUTS[w].name : 'Descanso') + '</span></div>' + (k <= P.today() && k >= S().profile.startDate ? '<span class="hud ' + (xp >= 0 ? 'ac' : 'bad') + '">' + (xp >= 0 ? '+' : '') + xp + ' XP</span>' : '') + '</div>' +
-        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0)) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
+        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', creatina: '💊', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + fmtK(Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0))) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
     }
     return out + '<button class="btn ghost w" style="margin-top:12px" onclick="A.report(\'' + ws + '\')">📊 Relatório desta semana</button>';
   }
@@ -710,12 +710,12 @@
     const weeks = []; let ws = P.weekStart(P.today());
     for (let i = 7; i >= 0; i--) weeks.push(P.addDays(ws, -7 * i));
     const wl = w => { const d = P.parse(w); return d.getDate() + '/' + (d.getMonth() + 1); };
-    const vol = weeks.map(w => ({ l: wl(w), y: S().sessions.filter(s => s.date >= w && s.date <= P.addDays(w, 6)).reduce((a, s) => a + Y.sessVol(s), 0) / 1000 }));
+    const vol = weeks.map(w => ({ l: wl(w), y: S().sessions.filter(s => s.date >= w && s.date <= P.addDays(w, 6)).reduce((a, s) => a + Y.sessVol(s), 0) }));
     const xp = weeks.map(w => ({ l: wl(w), y: lastC.log.filter(x => x.k >= w && x.k <= P.addDays(w, 6)).reduce((a, x) => a + x.xp, 0) }));
     return '<div class="sec">Força · 1RM estimado</div><div class="card" style="margin-top:0"><select class="in" style="padding:8px;font-size:14px;margin-bottom:8px" onchange="A.evoEx(this.value)">' + exIds.map(id => '<option value="' + id + '"' + (id === ui.evoEx ? ' selected' : '') + '>' + esc(D.EX[id] ? D.EX[id].name : id) + '</option>').join('') + '</select>' + lineChart(e1, ' kg', '#3d8bff') + '</div>' +
       '<div class="sec">Peso corporal</div><div class="card" style="margin-top:0">' + lineChart(peso, ' kg', '#35d07f') + '</div>' +
       '<div class="sec">Cintura</div><div class="card" style="margin-top:0">' + lineChart(cint, ' cm', '#ffb547', true) + '</div>' +
-      '<div class="sec">Volume semanal <small>toneladas</small></div><div class="card" style="margin-top:0">' + barChart(vol, '#3d8bff') + '</div>' +
+      '<div class="sec">Volume semanal <small>kg</small></div><div class="card" style="margin-top:0">' + barChart(vol, '#3d8bff') + '</div>' +
       '<div class="sec">XP semanal</div><div class="card" style="margin-top:0">' + barChart(xp, '#a98bff') + '</div>';
   }
 
@@ -723,7 +723,7 @@
   function report(ws) {
     ws = ws || P.addDays(P.weekStart(P.today()), -7);
     const c = lastC, a = Y.weekStats(ws, c), b = Y.weekStats(P.addDays(ws, -7), c);
-    const cmp = (x, y, u, inv) => { if (!y) return ''; const d = x - y; if (!d) return ' <small class="mut">=</small>'; const good = inv ? d < 0 : d > 0; return ' <small class="' + (good ? 'ok' : 'bad') + '">' + (d > 0 ? '▲' : '▼') + fmt(Math.abs(d)) + (u || '') + '</small>'; };
+    const cmp = (x, y, u, inv) => { if (!y) return ''; const d = x - y; if (!d) return ' <small class="mut">=</small>'; const good = inv ? d < 0 : d > 0; return ' <small class="' + (good ? 'ok' : 'bad') + '">' + (d > 0 ? '▲' : '▼') + fmtK(Math.abs(d)) + (u || '') + '</small>'; };
     const grade = a.prog ? (a.treinos / a.prog * 50 + Math.min(1, a.cardio / 150) * 15 + Math.min(1, a.sono / 8) * 15 + (a.agua + a.prot) / 14 * 20) : 0;
     const G = grade >= 90 ? 'S' : grade >= 75 ? 'A' : grade >= 60 ? 'B' : grade >= 45 ? 'C' : grade >= 30 ? 'D' : 'E';
     const msg = { S: 'Semana lendária. O PB está impressionado.', A: 'Semana forte! Pequenos ajustes e você chega no S.', B: 'Boa semana. Dá pra apertar mais no cardio/sono/dieta.', C: 'Semana mediana. Foque em não faltar e bater água e proteína.', D: 'Semana fraca. Bora reagir — uma dungeon de cada vez.', E: 'O Sistema detectou abandono. Volte, Caçador.' }[G];
@@ -731,7 +731,7 @@
       '<div class="grade g' + G + '"><b>' + G + '</b><span>' + msg + '</span></div>' +
       '<div class="xpl"><span>⚔️ Treinos</span><span class="hud">' + a.treinos + '/' + a.prog + cmp(a.treinos, b.treinos) + '</span></div>' +
       '<div class="xpl"><span>✅ Dungeons completas</span><span class="hud">' + a.completos + '</span></div>' +
-      '<div class="xpl"><span>🏋️ Volume</span><span class="hud">' + fmt(a.vol / 1000) + ' t' + cmp(a.vol / 1000, b.vol / 1000, 't') + '</span></div>' +
+      '<div class="xpl"><span>🏋️ Volume</span><span class="hud">' + fmtK(Math.round(a.vol)) + ' kg' + cmp(Math.round(a.vol), Math.round(b.vol), ' kg') + '</span></div>' +
       '<div class="xpl"><span>🏆 Recordes</span><span class="hud">' + a.prs.length + '</span></div>' +
       '<div class="xpl"><span>🏃 Cardio</span><span class="hud">' + a.cardio + ' min' + cmp(a.cardio, b.cardio) + '</span></div>' +
       '<div class="xpl"><span>😴 Sono médio</span><span class="hud">' + (a.sono ? P.fmtH(a.sono) : '—') + '</span></div>' +
