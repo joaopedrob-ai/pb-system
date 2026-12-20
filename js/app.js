@@ -1,6 +1,6 @@
 /* PB SYSTEM — interface */
 (function () {
-  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS, CL = window.PB_CLOUD;
+  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS, CL = window.PB_CLOUD, F = window.PB_PHASE;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
@@ -88,6 +88,12 @@
   function dueReminders(k) {
     return S().reminders.filter(r => { const d = Math.round((P.parse(k) - P.parse(r.start)) / 864e5); return d >= 0 && d % r.every === 0; });
   }
+  function phaseBanner() {
+    const ph = F.ensure(), r = F.recommendation(), ws = P.addDays(P.weekStart(P.today()), -7), a = ph.adj[ws];
+    if (r) return '<div class="sys gold" onclick="A.phase()"><b>[FASE · RECOMENDAÇÃO]</b>O PB recomenda trocar para ' + esc(F.PHASES[r.to].name) + '. Toque para ver ›</div>';
+    if (a && a.applied && !a.seen) return '<div class="sys" onclick="A.phase()"><b>[FASE · AJUSTE SEMANAL]</b>Meta de calorias ' + (a.delta > 0 ? '+' : '') + a.delta + ' kcal → ' + fmtK(a.kcal) + ' kcal. ' + esc(a.reason) + ' ›</div>';
+    return '';
+  }
   function sysMsg(k) {
     const pen = P.penaltyFor(k);
     if (pen && !pen.done) return '<div class="sys red"><b>[ZONA DE PENALIDADE]</b>Você faltou ontem. Missão de penalidade: ' + esc(pen.task) + '. Não cumprir = −200 XP.</div>';
@@ -136,7 +142,7 @@
     return '<div class="scr">' +
       '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
       '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
-      sysMsg(k) +
+      sysMsg(k) + phaseBanner() +
       (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
       '<div class="hero' + (w ? '' : ' rest') + '"><div class="art"></div><div class="tx">' +
       '<span class="pill">' + (w ? '⚔️ Dungeon do dia' : '🌙 Descanso') + '</span>' +
@@ -493,18 +499,63 @@
       '<button class="menu-i" onclick="A.shortcut()"><span>⌚</span><span>Atalho do iPhone (band)</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.report()"><span>📊</span><span>Relatório semanal</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.phase()"><span>' + F.PHASES[F.ensure().cur].icon + '</span><span>Fase atual · ' + esc(F.label()) + '</span><span>' + F.PHASES[F.ensure().cur].short + '</span></button>' +
       '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.loads()"><span>🏋️</span><span>Cargas iniciais</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.reminders()"><span>⏰</span><span>Lembretes</span><span>' + S().reminders.length + '</span></button>' +
       '<button class="menu-i" onclick="A.rules()"><span>📜</span><span>Regras do Sistema</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.backup()"><span>💾</span><span>Backup e exportação</span><span>›</span></button>' +
-      '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v1.5 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
+      '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v2 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
   }
   function deload() {
     const ws = P.weekStart(P.today()), a = S().deloadWeeks, i = a.indexOf(ws);
     if (i >= 0) a.splice(i, 1); else a.push(ws);
     commit(true); render(); toast(i >= 0 ? 'Deload desativado.' : 'Deload ativado nesta semana: use ~60% do volume e cargas um pouco menores.');
   }
+  // ---------- v2: gerenciador de fases ----------
+  function phase() {
+    const ph = F.ensure(), cur = F.PHASES[ph.cur], other = ph.cur === 'recomp' ? 'bulk' : 'recomp', s = S().settings;
+    const r = F.recommendation(), ws = P.addDays(P.weekStart(P.today()), -7);
+    const last = ph.adj[ws]; if (last && last.applied && !last.seen) { last.seen = true; P.save(); }
+    const live = F.analyze(P.weekStart(P.today())), lw = F.weekAvg(P.weekStart(P.today())), t = F.waistTrend();
+    const sgn = n => (n > 0 ? '+' : '') + fmt(n);
+    const pctTxt = a => a.pct == null ? '—' : sgn(a.pct) + '%';
+    const wk = F.weeksIn(), weightNow = F.lastWeight();
+    const gTxt = ph.cur === 'recomp' ? 'Peso estável (±' + fmt(weightNow * 0.005) + ' kg por semana)' : '+' + fmt(weightNow * 0.0025) + ' a +' + fmt(weightNow * 0.005) + ' kg por semana';
+    const adjs = Object.keys(ph.adj).sort().reverse().filter(k => !ph.adj[k].base).slice(0, 8);
+    sheet('<h3>Gerenciador de fases</h3>' +
+      '<div class="card" style="margin:12px 0 0;background:linear-gradient(135deg,#2a6dff,#0e1d4d)"><div class="hud" style="font-size:11px;opacity:.8">FASE ATUAL · HÁ ' + wk + ' SEMANA' + (wk === 1 ? '' : 'S') + '</div><div class="h1" style="font-size:34px;margin-top:2px">' + cur.icon + ' ' + esc(cur.name.toUpperCase()) + '</div><p style="font-size:13px;opacity:.85;margin-top:4px">' + esc(cur.how) + '</p></div>' +
+      (r ? '<div class="sys gold" style="margin-top:12px"><b>[RECOMENDAÇÃO DO PB]</b>' + esc(r.why) + '<div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" onclick="A.phaseSet(\'' + r.to + '\')">Trocar para ' + esc(F.PHASES[r.to].name) + '</button><button class="btn ghost" onclick="A.phaseDismiss(\'' + r.key + '\')">Agora não</button></div></div>' : '') +
+      '<div class="sec">Metas desta fase</div><div class="card" style="margin-top:0">' +
+      '<div class="xpl"><span>🔥 Calorias</span><span class="hud">' + fmtK(s.kcal) + ' kcal</span></div>' +
+      '<div class="xpl"><span>🥩 Proteína</span><span class="hud">' + s.protein + ' g</span></div>' +
+      '<div class="xpl"><span>⚖️ Peso</span><span class="hud" style="text-align:right">' + gTxt + '</span></div>' +
+      '<div class="xpl"><span>📏 Cintura</span><span class="hud">' + (ph.cur === 'recomp' ? 'diminuindo' : 'subir no máx. 3 cm') + '</span></div></div>' +
+      '<div class="sec">Acompanhamento</div><div class="card" style="margin-top:0">' +
+      '<div class="xpl"><span>Peso médio desta semana</span><span class="hud">' + (lw.avg ? fmt(lw.avg) + ' kg <small class="mut">(' + lw.n + ' pesagens)</small>' : '—') + '</span></div>' +
+      '<div class="xpl"><span>Variação vs semana passada</span><span class="hud">' + (live.nodata ? '<small class="mut">precisa de 3+ pesagens</small>' : pctTxt(live)) + '</span></div>' +
+      '<div class="xpl"><span>Cintura (4 semanas)</span><span class="hud">' + (t ? fmt(t.last.v) + ' cm' + (t.d != null ? ' <small class="' + (t.d < 0 ? 'ok' : t.d > 0 ? 'bad' : 'mut') + '">' + sgn(t.d) + ' cm</small>' : '') : '<small class="mut">sem medidas</small>') + '</span></div>' +
+      '<p class="mut" style="font-size:12px;margin-top:8px">Pese-se de manhã, em jejum, pelo menos 3× por semana, e meça a cintura 1× por semana (em Registros). Toda segunda o PB compara as médias e ajusta as calorias.</p></div>' +
+      '<div class="sec">Ajuste semanal automático</div><div class="card" style="margin-top:0"><div class="row" style="align-items:center"><span class="grow" style="font-size:13px">O PB ajusta a meta de calorias em ±100–150 kcal conforme o resultado da semana.</span><button class="chip' + (ph.auto ? ' on' : '') + '" onclick="A.phaseAuto()">' + (ph.auto ? 'Ligado' : 'Desligado') + '</button></div>' +
+      (adjs.length ? adjs.map((k, i) => { const a = ph.adj[k]; return '<div class="xpl"><span><span class="mut" style="font-size:11px">Semana de ' + fdate(k) + '</span><br><span style="font-size:12px">' + esc(a.reason) + (a.pct != null ? ' (' + pctTxt(a) + ')' : '') + '</span></span><span class="hud ' + (a.applied ? (a.delta > 0 ? 'ok' : 'bad') : 'mut') + '" style="text-align:right">' + (a.undone ? 'desfeito' : a.applied ? (a.delta > 0 ? '+' : '') + a.delta + ' kcal' : a.delta ? 'sugerido ' + (a.delta > 0 ? '+' : '') + a.delta : 'manter') + (i === 0 && a.applied ? '<br><button class="chip" style="margin-top:4px;padding:4px 8px;font-size:11px" onclick="A.phaseUndo(\'' + k + '\')">Desfazer</button>' : '') + '</span></div>'; }).join('') : '<p class="mut" style="font-size:12px;margin-top:8px">O primeiro ajuste aparece na segunda-feira, depois de uma semana completa de pesagens.</p>') + '</div>' +
+      (ph.hist.length ? '<div class="sec">Histórico de fases</div><div class="card" style="margin-top:0">' + [...ph.hist].reverse().map(h => '<div class="xpl"><span>' + F.PHASES[h.phase].icon + ' ' + esc(F.PHASES[h.phase].name) + '</span><span class="hud mut">' + fdate(h.from) + ' → ' + fdate(h.to) + '</span></div>').join('') + '</div>' : '') +
+      '<button class="btn ghost w" style="margin-top:14px" onclick="A.phaseSet(\'' + other + '\')">Trocar manualmente para ' + esc(F.PHASES[other].name) + '</button>' +
+      '<p class="mut center" style="font-size:11px;margin-top:8px">O PB recomenda, mas a decisão de trocar de fase é sempre sua.</p>');
+  }
+  function phaseSet(to) {
+    const P2 = F.PHASES[to], d = to === 'bulk' ? '+250' : '−250';
+    if (!confirm('Trocar para ' + P2.name + '?\n\n' + P2.how + '\nA meta de calorias muda ' + d + ' kcal.')) return;
+    F.setPhase(to); close(); commit(true); render(); toast('Nova fase: ' + P2.name + '. Meta: ' + fmtK(S().settings.kcal) + ' kcal.', 'gold', '[FASE]');
+  }
+  function phaseAuto() { const ph = F.ensure(); ph.auto = !ph.auto; commit(true); phase(); }
+  function phaseUndo(ws) { if (F.undo(ws)) { commit(true); render(); phase(); toast('Ajuste desfeito. Meta: ' + fmtK(S().settings.kcal) + ' kcal.'); } }
+  function phaseDismiss(key) { F.dismiss(key); close(); render(); toast('Ok. O PB volta a avaliar em 2 semanas.'); }
+  function phaseTick() {
+    const a = F.tick();
+    if (a && a.applied) { lastC = null; commit(true); if (!S().active) render(); setTimeout(() => toast('Ajuste semanal: ' + (a.delta > 0 ? '+' : '') + a.delta + ' kcal → ' + fmtK(a.kcal) + ' kcal.', '', '[FASE]'), 900); }
+    else if (F.recommendation() && !S().active) render();
+  }
+
   function settings() {
     const p = S().profile, s = S().settings;
     const f = (id, lb, v, im) => '<label class="lb">' + lb + '</label><input class="in" id="' + id + '" value="' + esc(v) + '" inputmode="' + (im || 'decimal') + '">';
@@ -600,7 +651,7 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
+    deload, phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
     shortcut, newToken, copy: (id) => { const el = $('#' + id); navigator.clipboard.writeText(el.value || el.textContent).then(() => toast('Copiado!')); },
@@ -748,7 +799,7 @@
   let pushT = null, applying = false, syncing = false;
   const origSave = P.save;
   P.save = function () { origSave(); if (!applying && CL.user) { CL.markDirty(); clearTimeout(pushT); pushT = setTimeout(() => sync(), 4000); } };
-  function adopt(data) { applying = true; P.S = P.migrate(Object.assign(P.defaults(), data)); Y.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
+  function adopt(data) { applying = true; P.S = P.migrate(Object.assign(P.defaults(), data)); Y.ensure(); F.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
   async function sync(manual) {
     if (!CL.user || syncing || !navigator.onLine) { if (manual && !navigator.onLine) toast('Sem internet.', 'red'); return; }
     syncing = true;
@@ -828,7 +879,7 @@
     let sl = []; for (let i = 0; i < 7; i++) { const d = P.peekDay(P.addDays(k, -i)); if (d.sleep && d.sleep.h) sl.push(+d.sleep.h); }
     const wts = Object.keys(st.days).sort().filter(x => st.days[x].weight).slice(-4).map(x => x.split('-').reverse().join('/') + ': ' + fmt(st.days[x].weight) + ' kg').join(', ');
     return ['Caçador: ' + st.profile.name + ' · homem · ' + st.profile.height + ' cm · ' + st.profile.weight + ' kg · treina há 2 anos, 5x/semana à noite, academia completa.',
-      'Objetivos: ganhar massa (meta 85 kg), barriga definida. Prioridades: peito e braços. Fase atual: recomposição.',
+      'Objetivos: ganhar massa (meta 85 kg), barriga definida. Prioridades: peito e braços. Fase atual: ' + F.label() + ' (há ' + F.weeksIn() + ' semanas), meta ' + st.settings.kcal + ' kcal.',
       'Metas diárias: água ' + st.settings.water + ' ml, proteína ' + st.settings.protein + ' g, ~' + st.settings.kcal + ' kcal, cardio ' + st.settings.cardio + ' min em dia de treino.',
       'Divisão: Seg PUSH, Ter PULL, Qua LEGS, Qui descanso, Sex UPPER, Sáb LOWER, Dom descanso. Progressão dupla; deload a cada 6–8 semanas.' + (P.isDeload(k) ? ' Semana atual: DELOAD.' : ''),
       'Hoje (' + k + '): ' + (w ? 'dia de ' + D.WORKOUTS[w].name + (P.trainedOn(k) ? ' (já treinou)' : ' (ainda não treinou)') : 'descanso') + '. Água ' + P.water(k) + ' ml, proteína ' + P.protein(k) + ' g, kcal registradas ' + P.kcal(k) + ', cardio ' + P.cardioMin(k) + ' min.',
@@ -939,7 +990,7 @@
   render();
   if (S().active) wake();
   applyAura();
-  sync();
+  Promise.resolve(sync()).catch(() => {}).then(phaseTick);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
   (function autoReport() {
     const ws = P.weekStart(P.today()), prev = P.addDays(ws, -7);
@@ -948,7 +999,7 @@
   })();
   // virada do dia com o app aberto
   let curDay = P.today();
-  setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; commit(true); if (!S().active) render(); } }, 60000);
+  setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; phaseTick(); commit(true); if (!S().active) render(); } }, 60000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const hadSW = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update(); }); }).catch(() => {});
