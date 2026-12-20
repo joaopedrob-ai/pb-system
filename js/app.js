@@ -725,7 +725,7 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
+    deload, liftMedals, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
     phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
@@ -753,10 +753,18 @@
     return '<div class="sec">Missões secundárias <small>semana · +150 XP cada</small></div><div class="card" style="margin-top:0">' +
       ms.map(m => '<div class="q ' + (m.done ? 'ok' : '') + '"><div class="ck">' + (m.done ? '✓' : '') + '</div><span class="lbl" style="font-size:13px">' + esc(m.txt) + '</span><em>' + m.cur + '/' + m.need + '</em></div>').join('') + '</div>';
   }
-  function medalGrid(c, lift, title) {
-    const ms = c.medals.map((m, i) => Object.assign({ i }, m)).filter(m => !!m.lift === lift);
-    return '<div class="sec">' + title + ' <small>' + ms.filter(m => m.tier >= 0).length + '/' + ms.length + '</small></div><div class="medals">' + ms.map(m => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + m.i + ')"><span>' + m.icon + '</span><small>' + (lift ? esc(D.EX[m.ex].name.split(' ').slice(0, 2).join(' ')) : m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>';
+  function medalGrid(c, lift, title, all) {
+    let ms = c.medals.map((m, i) => Object.assign({ i }, m)).filter(m => !!m.lift === lift);
+    const head = '<div class="sec">' + title + ' <small>' + ms.filter(m => m.tier >= 0).length + '/' + ms.length + '</small></div>';
+    if (lift && !all) { // prévia: as 3 mais avançadas (nível, depois progresso pro próximo) + botão para ver todas
+      const prog = m => m.tier + (m.next ? Math.min(1, m.cur / m.next) : 1);
+      ms = [...ms].sort((a, b) => prog(b) - prog(a)).slice(0, 3);
+      return head + '<div class="medals sm">' + ms.map(medalBtn(lift)).join('') + '<button class="medal more" onclick="A.liftMedals()"><span>+</span><small>Ver todas</small></button></div>';
+    }
+    return head + '<div class="medals">' + ms.map(medalBtn(lift)).join('') + '</div>';
   }
+  const medalBtn = lift => m => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + m.i + ')"><span>' + m.icon + '</span><small>' + (lift ? esc(D.EX[m.ex].name.split(' ').slice(0, 2).join(' ')) : m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>';
+  function liftMedals() { sheet('<h3>Medalhas de força</h3><p class="mut" style="font-size:12px;margin-top:4px">Uma por exercício, pelo 1RM estimado. Toque para ver as metas.</p>' + medalGrid(lastC || P.compute(), true, 'Todas', true)); }
   function medal(i) {
     const m = lastC.medals[i];
     sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + m.icon + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +

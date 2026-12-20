@@ -42,7 +42,7 @@
     { id: 'water', name: 'Metas de água', icon: '💧', th: [10, 60, 180, 365], u: ' dias', title: 'Lorde da Hidratação' },
     { id: 'sleep', name: 'Noites de 7h+', icon: '😴', th: [10, 60, 180, 365], u: ' noites', title: 'Mestre do Descanso' },
     { id: 'boss', name: 'Bosses derrotados', icon: '🐲', th: [1, 3, 6, 12], u: '', title: 'Caçador de Bosses' },
-    { id: 'bench', name: 'Supino reto (1RM est.)', icon: '🦾', th: [80, 100, 120, 140], u: ' kg', max: true, title: 'Peito de Aço' }
+    { id: 'bench', lift: true, ex: 'supino_reto', name: 'Supino reto (1RM est.)', icon: '🦾', th: [80, 100, 120, 140], u: ' kg', max: true, title: 'Peito de Aço' }
   ];
   // ---------- MEDALHAS DE FORÇA (1RM estimado de cada exercício com carga) ----------
   const GICON = { Peito: '🛡️', Costas: '🪽', Ombro: '🎯', 'Ombro posterior': '🎯', Tríceps: '💪', Bíceps: '💪', Braço: '💪', Quadríceps: '🦵', Posterior: '🦵', Glúteos: '🍑', Adutores: '🦵', Abdutores: '🍑', Abdômen: '🧱', Panturrilha: '🦶', Trapézio: '⛰️' };

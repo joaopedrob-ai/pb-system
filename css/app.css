@@ -183,7 +183,7 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .pbsay b{display:block;font-family:Chakra;font-size:11px;color:var(--aura);letter-spacing:1px}
 .av.sm{width:34px;height:34px;border-radius:12px;border-width:1.5px;border-color:var(--aura)}
 .adot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
-.medals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.medals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .medal{aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--mc) 35%,#171e31),#171e31 75%);border:1.5px solid var(--mc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .medal span{font-size:20px}.medal small{font-size:8.5px;font-family:Chakra;color:var(--mc);letter-spacing:.5px}
 .medal.off{opacity:.35;filter:grayscale(1)}
@@ -237,4 +237,7 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .bar.hp i{background:linear-gradient(90deg,#ff3d5e,#ff8a3d)}
 .emgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .emb{aspect-ratio:1;border-radius:12px;background:var(--card2);font-size:22px;border:1.5px solid transparent}.emb.on{border-color:var(--ac)}
-.medal small{max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.medal small{max-width:92%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.medals.sm{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.medals.sm .medal{border-radius:12px}.medals.sm .medal span{font-size:15px}.medals.sm .medal small{font-size:6.5px}
+.medal.more{--mc:var(--ac);background:var(--card2);border-style:dashed}.medal.more span{font-family:Chakra;color:var(--ac);font-size:20px!important;line-height:1}
