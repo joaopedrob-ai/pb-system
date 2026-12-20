@@ -16,7 +16,7 @@
     return {
       v: 1,
       profile: { name: 'Caçador PB', weight: 70, height: 170, startDate: today() },
-      settings: { water: 3000, protein: 140, kcal: 2550, cardio: 25, steps: 8000 },
+      settings: { water: 3000, protein: 140, kcal: 2550, cardio: 30, steps: 8000 },
       sessions: [],          // treinos finalizados
       active: null,          // treino em andamento
       days: {},              // registros por dia
@@ -27,8 +27,14 @@
       overrides: {}          // cargas iniciais editadas
     };
   }
+  // ajustes únicos nas metas salvas (o flag vai junto na sincronização, então roda uma vez só)
+  function migrate(s) {
+    s.mig = s.mig || {};
+    if (!s.mig.cardio30) { if (s.settings && +s.settings.cardio === 25) s.settings.cardio = 30; s.mig.cardio30 = true; } // 25 → 30 min (150 min/semana)
+    return s;
+  }
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return Object.assign(defaults(), s); } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return migrate(Object.assign(defaults(), s)); } catch (e) {}
     return defaults();
   }
   let S = load();
@@ -81,6 +87,7 @@
   }
 
   // ---------- métricas diárias ----------
+  const cardioGoal = k => (k < '2026-12-20' ? 25 : S.settings.cardio); // dias antigos mantêm a meta da época (não muda XP passado)
   const cardioMin = k => (peekDay(k).cardio || []).reduce((a, c) => a + (+c.min || 0), 0);
   const water = k => peekDay(k).water || 0;
   const meals = k => peekDay(k).meals || [];
@@ -91,7 +98,7 @@
     if (w) {
       const done = sessionsOn(k).some(sessComplete);
       items.push({ id: 'treino', label: 'Treino · ' + D.WORKOUTS[w].name, ok: done, info: D.WORKOUTS[w].ex.length + ' exerc.' });
-      items.push({ id: 'cardio', label: 'Cardio', ok: cardioMin(k) >= S.settings.cardio, info: cardioMin(k) + ' / ' + S.settings.cardio + ' min' });
+      items.push({ id: 'cardio', label: 'Cardio', ok: cardioMin(k) >= cardioGoal(k), info: cardioMin(k) + ' / ' + cardioGoal(k) + ' min' });
     }
     items.push({ id: 'agua', label: 'Água', ok: water(k) >= S.settings.water, info: (water(k) / 1000).toFixed(1).replace('.', ',') + ' / ' + (S.settings.water / 1000) + ' L' });
     items.push({ id: 'proteina', label: 'Proteína', ok: protein(k) >= S.settings.protein, info: protein(k) + ' / ' + S.settings.protein + ' g' });
@@ -106,7 +113,7 @@
   function missed(k) { // treino programado não feito (dia passado)
     return k >= S.profile.startDate && k < today() && !!workoutFor(k) && !trainedOn(k) && !peekDay(k).potion;
   }
-  function penaltyTarget(k) { return (workoutFor(k) ? S.settings.cardio : 0) + 15; }
+  function penaltyTarget(k) { return (workoutFor(k) ? cardioGoal(k) : 0) + 15; }
   function penaltyFor(k) { // penalidade ativa no dia k (porque faltou no dia anterior)
     const y = addDays(k, -1);
     if (!missed(y)) return null;
@@ -232,7 +239,7 @@
     return m.done ? 'partial' : (k === t ? 'today' : (workoutFor(k) ? 'partial' : 'rest'));
   }
 
-  window.PB = { get S() { return S; }, set S(v) { S = v; }, KEY, defaults, save, day, peekDay, dk, parse, addDays, today, weekStart,
+  window.PB = { get S() { return S; }, set S(v) { S = v; }, KEY, defaults, migrate, save, day, peekDay, dk, parse, addDays, today, weekStart,
     workoutFor, planned, suggestion, warmups, history, e1rm, sessionsOn, plannedSets, doneSets, sessComplete, trainedOn, isDeload,
     cardioMin, water, protein, meals, kcal, mission, fmtH, potionsLeft, missed, penaltyFor, compute, levelInfo, attrs, streak, stats, dayStatus, round };
 })();

@@ -578,7 +578,7 @@
   function importJSON(inp) {
     const f = inp.files[0]; if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.v || !d.sessions) throw 0; P.S = Object.assign(P.defaults(), d); P.save(); close(); lastC = null; commit(true); render(); toast('Backup restaurado.'); } catch (e) { toast('Arquivo inválido.', 'red'); } };
+    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.v || !d.sessions) throw 0; P.S = P.migrate(Object.assign(P.defaults(), d)); P.save(); close(); lastC = null; commit(true); render(); toast('Backup restaurado.'); } catch (e) { toast('Arquivo inválido.', 'red'); } };
     rd.readAsText(f);
   }
   function reset() {
@@ -748,7 +748,7 @@
   let pushT = null, applying = false, syncing = false;
   const origSave = P.save;
   P.save = function () { origSave(); if (!applying && CL.user) { CL.markDirty(); clearTimeout(pushT); pushT = setTimeout(() => sync(), 4000); } };
-  function adopt(data) { applying = true; P.S = Object.assign(P.defaults(), data); Y.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
+  function adopt(data) { applying = true; P.S = P.migrate(Object.assign(P.defaults(), data)); Y.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
   async function sync(manual) {
     if (!CL.user || syncing || !navigator.onLine) { if (manual && !navigator.onLine) toast('Sem internet.', 'red'); return; }
     syncing = true;
