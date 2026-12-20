@@ -51,10 +51,14 @@
     },
     ingestUrl: URL_ + '/functions/v1/ingest',
     async ai(body) {
+      // 1 tentativa extra só em falha de rede/servidor; se estourar o tempo, não repete (antes podia esperar 80 s)
       for (let i = 0; i < 2; i++) {
-        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
         try { return await req('/functions/v1/pb-ai', { method: 'POST', body: JSON.stringify(body), signal: ctl.signal }); }
-        catch (e) { if (i === 1 || e.status === 401 || e.message === 'no_key') throw (e.name === 'AbortError' ? new Error('O PB demorou demais pra responder (o Google está lento). Tenta de novo em instantes.') : e); }
+        catch (e) {
+          if (e.name === 'AbortError') throw new Error('O PB demorou demais pra responder. Tenta de novo em instantes.');
+          if (i === 1 || e.status === 401 || e.status === 400 || e.message === 'no_key') throw e;
+        }
         finally { clearTimeout(t); }
       }
     }

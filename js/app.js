@@ -813,23 +813,40 @@
       'Sono médio 7 dias: ' + (sl.length ? P.fmtH(sl.reduce((x, y) => x + y, 0) / sl.length) : 'sem registro') + '. Pesos recentes: ' + (wts || 'sem registro') + '.',
       'Últimos treinos:\n' + (last || 'nenhum ainda')].join('\n');
   }
+  let chatBusy = false;
+  const bubble = m => '<div class="msg ' + m.role + '">' + esc(m.text).replace(/\n/g, '<br>') + '</div>';
   function chat() {
     if (!CL.user) { toast('Pra conversar com o PB, conecte sua conta primeiro.', 'red'); return account(); }
     const ms = S().chat || [];
     sheet('<div class="row"><div class="av sm"></div><div class="grow"><h3>PB</h3><div class="mut" style="font-size:11px">Dragão Sombra · seu companheiro</div></div></div>' +
-      '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(m => '<div class="msg ' + m.role + '">' + esc(m.text).replace(/\n/g, '<br>') + '</div>').join('') : '<div class="msg model">E aí, Caçador! 🐉 Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') + '</div>' +
-      '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" onclick="A.sendChat()">➤</button></div>' );
+      '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(bubble).join('') : '<div class="msg model">E aí, Caçador! 🐉 Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') +
+      (chatBusy ? '<div class="msg model typing" id="typing">PB está pensando…</div>' : '') + '</div>' +
+      '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" id="chat_go" onclick="A.sendChat()"' + (chatBusy ? ' disabled style="opacity:.5"' : '') + '>➤</button></div>');
     const b = $('#chatbox'); b.scrollTop = b.scrollHeight;
   }
   async function sendChat() {
-    const inp = $('#chat_in'), t = inp.value.trim(); if (!t) return;
-    S().chat = (S().chat || []).concat({ role: 'user', text: t }).slice(-40); inp.value = '';
-    const b = $('#chatbox'); b.insertAdjacentHTML('beforeend', '<div class="msg user">' + esc(t) + '</div><div class="msg model typing" id="typing">…</div>'); b.scrollTop = b.scrollHeight;
+    const inp = $('#chat_in'), t = inp.value.trim(); if (!t || chatBusy) return;
+    chatBusy = true;
+    const um = { role: 'user', text: t };
+    S().chat = (S().chat || []).concat(um).slice(-40); inp.value = '';
+    const go = $('#chat_go'); if (go) { go.disabled = true; go.style.opacity = .5; }
+    const b = $('#chatbox'); b.insertAdjacentHTML('beforeend', bubble(um) + '<div class="msg model typing" id="typing">PB está pensando…</div>'); b.scrollTop = b.scrollHeight;
+    let reply = null, err = null;
     try {
       const r = await CL.ai({ mode: 'chat', messages: S().chat.slice(-16), context: aiContext() });
-      S().chat.push({ role: 'model', text: r.text }); P.save();
-    } catch (e) { S().chat.pop(); P.save(); toast(e.message === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não respondeu: ' + CL.ptErr(e.message), 'red'); }
-    if ($('#chatbox')) chat();
+      if (r && r.text && r.text.trim()) reply = { role: 'model', text: r.text.trim() }; else err = 'resposta vazia';
+    } catch (e) { err = e.message; }
+    chatBusy = false;
+    // o estado pode ter sido trocado pela sincronização enquanto esperava: garante a mensagem do usuário
+    const ch = S().chat = S().chat || [];
+    if (reply) { if (!ch.some(m => m.role === 'user' && m.text === t)) ch.push(um); ch.push(reply); S().chat = ch.slice(-40); P.save(); }
+    else { const i = ch.lastIndexOf(um); if (i >= 0) ch.splice(i, 1); P.save(); toast(err === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não respondeu: ' + CL.ptErr(err), 'red'); }
+    const box = $('#chatbox'); if (!box) return;
+    const ty = $('#typing'); if (ty) ty.remove();
+    if (reply) box.insertAdjacentHTML('beforeend', bubble(reply));
+    else { const last = box.lastElementChild; if (last && last.classList.contains('user')) last.remove(); const ci = $('#chat_in'); if (ci && !ci.value) ci.value = t; }
+    box.scrollTop = box.scrollHeight;
+    const g2 = $('#chat_go'); if (g2) { g2.disabled = false; g2.style.opacity = ''; }
   }
 
   // ---------- IA do PB: refeições ----------
