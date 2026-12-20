@@ -83,7 +83,9 @@
   // ---------- métricas diárias ----------
   const cardioMin = k => (peekDay(k).cardio || []).reduce((a, c) => a + (+c.min || 0), 0);
   const water = k => peekDay(k).water || 0;
-  const protein = k => peekDay(k).protein || 0;
+  const meals = k => peekDay(k).meals || [];
+  const protein = k => Math.round((peekDay(k).protein || 0) + meals(k).reduce((a, m) => a + (+m.p || 0), 0));
+  const kcal = k => Math.round(meals(k).reduce((a, m) => a + (+m.kcal || 0), 0));
   function mission(k) {
     const w = workoutFor(k), d = peekDay(k), items = [];
     if (w) {
@@ -231,5 +233,5 @@
 
   window.PB = { get S() { return S; }, set S(v) { S = v; }, KEY, defaults, save, day, peekDay, dk, parse, addDays, today, weekStart,
     workoutFor, planned, suggestion, warmups, history, e1rm, sessionsOn, plannedSets, doneSets, sessComplete, trainedOn, isDeload,
-    cardioMin, water, protein, mission, fmtH, potionsLeft, missed, penaltyFor, compute, levelInfo, attrs, streak, stats, dayStatus, round };
+    cardioMin, water, protein, meals, kcal, mission, fmtH, potionsLeft, missed, penaltyFor, compute, levelInfo, attrs, streak, stats, dayStatus, round };
 })();

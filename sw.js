@@ -1,12 +1,12 @@
 /* PB SYSTEM service worker — cache-first, funciona offline */
-const V = 'pb-v4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=4', 'js/data.js?v=4', 'js/engine.js?v=4', 'js/system.js?v=4', 'js/app.js?v=4',
-  'img/pb.webp?v=4', 'img/pb-head.jpg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png',
+const V = 'pb-v5';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=5', 'js/data.js?v=5', 'js/engine.js?v=5', 'js/system.js?v=5', 'js/cloud.js?v=5', 'js/app.js?v=5',
+  'img/pb.webp?v=5', 'img/pb-head.jpg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png',
   'fonts/poppins400.woff2', 'fonts/poppins500.woff2', 'fonts/poppins600.woff2', 'fonts/poppins700.woff2', 'fonts/bebas.woff2', 'fonts/chakra600.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
     if (res.ok && new URL(e.request.url).origin === location.origin) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
     return res;

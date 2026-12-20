@@ -1,6 +1,6 @@
 /* PB SYSTEM — interface */
 (function () {
-  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS;
+  const D = window.PB_DATA, P = window.PB, Y = window.PB_SYS, CL = window.PB_CLOUD;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
@@ -120,7 +120,7 @@
       '<span class="pill">' + (w ? '⚔️ Dungeon do dia' : '🌙 Descanso') + '</span>' +
       '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
       '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn white">✓ Concluída</span>' : '<button class="btn white" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn white" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
-      '<div class="pbsay"><div class="av sm"></div><div><b>PB</b>' + esc(Y.pbLine(c)) + '</div></div>' +
+      '<div class="pbsay" onclick="A.chat()"><div class="av sm"></div><div class="grow"><b>PB</b>' + esc(Y.pbLine(c)) + '</div><span class="mut" style="font-size:18px">💬</span></div>' +
       (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
       examBanner(c) +
       (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
@@ -317,7 +317,7 @@
       '<div class="card"><div class="row"><span style="font-size:22px">🥩</span><div class="grow"><div class="mut" style="font-size:12px">Proteína</div><div class="big">' + pr + '<small class="mut" style="font-size:18px"> / ' + st.protein + ' g</small></div></div></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, pr / st.protein * 100) + '%"></i></div>' +
       '<div class="qbtns"><button class="qbtn p" onclick="A.add(\'protein\',10)">+10</button><button class="qbtn p" onclick="A.add(\'protein\',25)">+25</button><button class="qbtn p" onclick="A.add(\'protein\',40)">+40</button><button class="qbtn" onclick="A.add(\'protein\',-10)">−10</button></div>' +
-      '<p class="mut" style="font-size:11px;margin-top:8px">Refeições com foto + IA PB chegam na v1.5.</p></div>' +
+      '</div>' + mealsCard(k) +
       // cardio
       '<div class="card"><div class="row"><span style="font-size:22px">🏃</span><div class="grow"><div class="mut" style="font-size:12px">Cardio</div><div class="big">' + cm + '<small class="mut" style="font-size:18px"> / ' + (P.penaltyFor(k) ? P.penaltyFor(k).need : (P.workoutFor(k) ? st.cardio : 0)) + ' min</small></div></div><button class="btn" onclick="A.cardio()">+ Cardio</button></div>' +
       (d.cardio && d.cardio.length ? d.cardio.map((c, i) => '<div class="list-i"><span class="grow">' + esc(c.type) + '</span><b>' + c.min + ' min</b><button class="x" onclick="A.delCardio(' + i + ')">✕</button></div>').join('') : '') + '</div>' +
@@ -438,12 +438,14 @@
     return '<div class="scr"><div class="row"><div class="h1 grow">PB</div><span class="hud mut" style="font-size:12px">DRAGÃO SOMBRA · ' + stage.toUpperCase() + '</span></div>' +
       '<div class="pbhero"><div class="art"></div><div class="ov2"><div class="row"><div class="grow"><div class="hud ac" style="font-size:12px">' + c.rank.label.toUpperCase() + '</div><div class="h1" style="font-size:44px">NÍVEL ' + c.level + '</div></div><div class="center"><div class="big">' + c.total + '</div><div class="mut" style="font-size:10px">XP TOTAL</div></div></div>' +
       '<div class="bar"><i style="width:' + Math.round(c.into / c.need * 100) + '%"></i></div><div class="mut hud" style="font-size:11px;margin-top:4px">' + c.into + ' / ' + c.need + ' XP para o nível ' + (c.level + 1) + '</div></div></div>' +
-      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
+      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="A.chat()">💬 Conversar</button><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
       '<div class="sec">Medalhas <small>' + c.medals.filter(m => m.tier >= 0).length + '/' + c.medals.length + '</small></div><div class="medals">' + c.medals.map((m, i) => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + i + ')"><span>' + m.icon + '</span><small>' + (m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>' +
       '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
       '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmt(st.vol / 1000) + 't</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
       '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
       '<div class="sec">Sistema</div><div class="card" style="margin-top:0;padding:4px 14px">' +
+      '<button class="menu-i" onclick="A.account()"><span>☁️</span><span>Conta e sincronização</span><span>' + (CL.user ? '<b class="ok">ON</b>' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.shortcut()"><span>⌚</span><span>Atalho do iPhone (band)</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.report()"><span>📊</span><span>Relatório semanal</span><span>›</span></button>' +
       '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
       '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
@@ -552,6 +554,9 @@
     editDay: k => { close(); ui.logDay = k; go('log'); },
     deload, settings, saveSettings, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
+    account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
+    shortcut, newToken, copy: (id) => { const el = $('#' + id); navigator.clipboard.writeText(el.value || el.textContent).then(() => toast('Copiado!')); },
+    chat, sendChat, meal, mealPhoto, analyzeMeal, saveMeal, delMeal, mealEdit,
     medal, titles, auras, chests, openChest, exam, startExam, report,
     setTitle: id => { S().title = id; P.save(); close(); render(); },
     setAura: id => { S().aura = id; P.save(); applyAura(); auras(); render(); },
@@ -691,6 +696,176 @@
       '<div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, -7) + '\')">‹ Anterior</button>' + (P.addDays(ws, 7) <= P.today() ? '<button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, 7) + '\')">Próxima ›</button>' : '') + '</div>');
   }
 
+  // ---------- nuvem: conta e sincronização ----------
+  let pushT = null, applying = false, syncing = false;
+  const origSave = P.save;
+  P.save = function () { origSave(); if (!applying && CL.user) { CL.markDirty(); clearTimeout(pushT); pushT = setTimeout(() => sync(), 4000); } };
+  function adopt(data) { applying = true; P.S = Object.assign(P.defaults(), data); Y.ensure(); origSave(); applying = false; lastC = null; lastC = P.compute(); applyAura(); }
+  async function sync(manual) {
+    if (!CL.user || syncing || !navigator.onLine) { if (manual && !navigator.onLine) toast('Sem internet.', 'red'); return; }
+    syncing = true;
+    try {
+      const r = await CL.getRemote(), m = CL.meta;
+      if (!r) await CL.push(S());
+      else if (!m.remoteAt) {           // primeiro login neste aparelho
+        const local = S().sessions.length + Object.keys(S().days).length;
+        if (!local || confirm('Encontrei seus dados na nuvem (salvos em ' + new Date(r.updated_at).toLocaleString('pt-BR') + ').\n\nOK = usar os dados da NUVEM\nCancelar = manter os dados DESTE aparelho')) { adopt(r.data); m.remoteAt = r.updated_at; m.dirty = false; m.lastSync = Date.now(); localStorage.setItem('pb-sync', JSON.stringify(m)); if (!S().active) render(); }
+        else await CL.push(S());
+      } else if (r.updated_at > m.remoteAt && (!m.dirty || r.updated_at > m.localAt)) { adopt(r.data); m.remoteAt = r.updated_at; m.dirty = false; m.lastSync = Date.now(); localStorage.setItem('pb-sync', JSON.stringify(m)); if (!S().active) render(); }
+      else if (m.dirty) await CL.push(S());
+      else { m.lastSync = Date.now(); localStorage.setItem('pb-sync', JSON.stringify(m)); }
+      await pullInbox();
+      if (manual) toast('Sincronizado ☁️');
+    } catch (e) { if (manual || e.status === 401) toast('Sincronização: ' + CL.ptErr(e.message), 'red'); }
+    syncing = false;
+  }
+  async function pullInbox() {
+    const items = await CL.inbox(); if (!items.length) return;
+    const got = [];
+    items.forEach(it => {
+      const p = it.payload, d = P.day(p.date);
+      if (p.sleep_h) { d.sleep = Object.assign({ q: p.sleep_q || (d.sleep && d.sleep.q) || 3 }, d.sleep || {}, { h: Math.round(p.sleep_h * 100) / 100 }); got.push('sono ' + P.fmtH(p.sleep_h)); }
+      if (p.steps) { d.steps = Math.round(p.steps); got.push(d.steps + ' passos'); }
+      if (p.kcal) { d.kcalBurn = Math.round(p.kcal); got.push(d.kcalBurn + ' kcal gastas'); }
+      if (p.hr_rest) d.hr = Math.round(p.hr_rest);
+      if (p.weight) { d.weight = p.weight; got.push(p.weight + ' kg'); }
+      if (p.water_ml) { d.water = (d.water || 0) + Math.round(p.water_ml); got.push('+' + Math.round(p.water_ml) + ' ml de água'); }
+      if (p.cardio_min) { (d.cardio = d.cardio || []).push({ type: p.cardio_type || 'Band', min: Math.round(p.cardio_min) }); got.push(Math.round(p.cardio_min) + ' min de cardio'); }
+    });
+    commit(); await CL.consume(items.map(i => i.id));
+    if (!S().active) render();
+    toast('Recebido: ' + [...new Set(got)].join(', '), '', '[BAND]');
+  }
+  function account() {
+    if (CL.user) {
+      const m = CL.meta;
+      sheet('<h3>☁️ Conta</h3><div class="card"><div class="mut" style="font-size:12px">Conectado como</div><b>' + esc(CL.user.email) + '</b><div class="mut" style="font-size:12px;margin-top:8px">Última sincronização: ' + (m.lastSync ? new Date(m.lastSync).toLocaleString('pt-BR') : '—') + (m.dirty ? ' · <span class="gold">alterações pendentes</span>' : '') + '</div></div>' +
+        '<p class="mut" style="font-size:12px;margin-top:10px">Seus dados sincronizam sozinhos quando você abre o app e alguns segundos depois de cada registro.</p>' +
+        '<button class="btn w" style="margin-top:12px" onclick="A.syncNow()">Sincronizar agora</button><button class="btn ghost w" style="margin-top:8px" onclick="A.signOut()">Sair da conta</button>');
+    } else {
+      sheet('<h3>☁️ Conta e sincronização</h3><p class="mut" style="font-size:12px;margin-top:4px">Crie sua conta uma vez. Depois disso seus dados ficam salvos na nuvem (e voltam se você trocar de iPhone), e a IA do PB e o Atalho da band passam a funcionar.</p>' +
+        '<label class="lb">E-mail</label><input class="in" id="au_e" type="email" autocomplete="username" placeholder="voce@email.com">' +
+        '<label class="lb">Senha (mín. 8 caracteres)</label><input class="in" id="au_p" type="password" autocomplete="current-password">' +
+        '<div id="au_msg" class="mut" style="font-size:12px;margin-top:8px"></div>' +
+        '<button class="btn w" style="margin-top:12px" onclick="A.doAuth(\'up\')">Criar conta</button><button class="btn ghost w" style="margin-top:8px" onclick="A.doAuth(\'in\')">Já tenho conta · Entrar</button>');
+    }
+  }
+  async function doAuth(kind) {
+    const e = $('#au_e').value.trim(), pw = $('#au_p').value, msg = $('#au_msg');
+    if (!e || pw.length < 8) { msg.innerHTML = '<span class="bad">Preencha o e-mail e uma senha de 8+ caracteres.</span>'; return; }
+    msg.textContent = 'Conectando ao Sistema…';
+    try { if (kind === 'up') await CL.signUp(e, pw); else await CL.signIn(e, pw); close(); toast('Conta conectada. Bem-vindo, Caçador.', 'gold', '[SISTEMA]'); await sync(true); render(); }
+    catch (err) { msg.innerHTML = '<span class="bad">' + esc(CL.ptErr(err.message)) + '</span>'; }
+  }
+  function shortcut() {
+    if (!CL.user) { toast('Crie sua conta primeiro (Conta e sincronização).', 'red'); return account(); }
+    const tk = localStorage.getItem('pb-shortcut-token');
+    sheet('<h3>⌚ Atalho do iPhone</h3><p class="mut" style="font-size:12px;margin-top:4px">O Atalho lê sono, passos e calorias do app Saúde (que recebe os dados do Huawei Health) e manda pro PB SYSTEM. Também serve pra registrar água pela Siri.</p>' +
+      (tk ? '<label class="lb">Endereço (URL)</label><div class="row"><input class="in" id="sc_url" readonly value="' + CL.ingestUrl + '"><button class="chip" onclick="A.copy(\'sc_url\')">Copiar</button></div>' +
+        '<label class="lb">Seu código do Atalho (secreto)</label><div class="row"><input class="in" id="sc_tk" readonly value="' + esc(tk) + '"><button class="chip" onclick="A.copy(\'sc_tk\')">Copiar</button></div>' +
+        '<p class="mut" style="font-size:11px;margin-top:8px">Esse código só permite ADICIONAR dados (não lê nada). Se vazar, gere outro.</p>' +
+        '<button class="btn ghost w" style="margin-top:10px" onclick="A.newToken()">Gerar novo código</button>'
+        : '<button class="btn w" style="margin-top:14px" onclick="A.newToken()">Gerar código do Atalho</button>') +
+      '<p class="mut center" style="font-size:12px;margin-top:14px">O passo a passo pra montar o Atalho está na conversa com o Claude.</p>');
+  }
+  async function newToken() {
+    try { const t = await CL.newShortcutToken(); localStorage.setItem('pb-shortcut-token', t); shortcut(); toast('Código gerado.'); }
+    catch (e) { toast(CL.ptErr(e.message), 'red'); }
+  }
+
+  // ---------- IA do PB: chat ----------
+  function aiContext() {
+    const c = lastC, k = P.today(), st = S(), w = P.workoutFor(k), a = P.attrs();
+    const last = [...st.sessions].slice(-6).map(s => s.date + ' ' + s.name + ': ' + s.ex.map(e => { const l = e.log.filter(x => x.done && !x.warm); return l.length ? e.name + ' ' + l.map(x => fmt(x.w) + 'x' + x.r).join('/') : ''; }).filter(Boolean).join('; ')).join('\n');
+    let sl = []; for (let i = 0; i < 7; i++) { const d = P.peekDay(P.addDays(k, -i)); if (d.sleep && d.sleep.h) sl.push(+d.sleep.h); }
+    const wts = Object.keys(st.days).sort().filter(x => st.days[x].weight).slice(-4).map(x => x + ': ' + st.days[x].weight + 'kg').join(', ');
+    return ['Caçador: ' + st.profile.name + ' · homem · ' + st.profile.height + ' cm · ' + st.profile.weight + ' kg · treina há 2 anos, 5x/semana à noite, academia completa.',
+      'Objetivos: ganhar massa (meta 85 kg), barriga definida. Prioridades: peito e braços. Fase atual: recomposição.',
+      'Metas diárias: água ' + st.settings.water + ' ml, proteína ' + st.settings.protein + ' g, ~' + st.settings.kcal + ' kcal, cardio ' + st.settings.cardio + ' min em dia de treino.',
+      'Divisão: Seg PUSH, Ter PULL, Qua LEGS, Qui descanso, Sex UPPER, Sáb LOWER, Dom descanso. Progressão dupla; deload a cada 6–8 semanas.' + (P.isDeload(k) ? ' Semana atual: DELOAD.' : ''),
+      'Hoje (' + k + '): ' + (w ? 'dia de ' + D.WORKOUTS[w].name + (P.trainedOn(k) ? ' (já treinou)' : ' (ainda não treinou)') : 'descanso') + '. Água ' + P.water(k) + ' ml, proteína ' + P.protein(k) + ' g, kcal registradas ' + P.kcal(k) + ', cardio ' + P.cardioMin(k) + ' min.',
+      'Missão diária: ' + P.mission(k).items.map(i => i.label + (i.ok ? ' ✓' : ' ✗')).join(', '),
+      'Nível ' + c.level + ' (' + c.rank.label + '), XP total ' + c.total + ', faltam ' + (c.need - c.into) + ' XP pro próximo nível. Sequência: ' + P.streak() + ' treinos. Recordes: ' + c.prs.length + '.',
+      'Atributos (0–100): ' + Object.keys(a).map(x => x + ' ' + a[x]).join(', '),
+      'Sono médio 7 dias: ' + (sl.length ? P.fmtH(sl.reduce((x, y) => x + y, 0) / sl.length) : 'sem registro') + '. Pesos recentes: ' + (wts || 'sem registro') + '.',
+      'Últimos treinos:\n' + (last || 'nenhum ainda')].join('\n');
+  }
+  function chat() {
+    if (!CL.user) { toast('Pra conversar com o PB, conecte sua conta primeiro.', 'red'); return account(); }
+    const ms = S().chat || [];
+    sheet('<div class="row"><div class="av sm"></div><div class="grow"><h3>PB</h3><div class="mut" style="font-size:11px">Dragão Sombra · seu companheiro</div></div></div>' +
+      '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(m => '<div class="msg ' + m.role + '">' + esc(m.text).replace(/\n/g, '<br>') + '</div>').join('') : '<div class="msg model">E aí, Caçador! 🐉 Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') + '</div>' +
+      '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" onclick="A.sendChat()">➤</button></div>' +
+      '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + ['Como foi minha semana?', 'O que treino hoje?', 'Dica pra crescer o peito'].map(q => '<button class="chip" onclick="document.getElementById(\'chat_in\').value=this.textContent;A.sendChat()">' + q + '</button>').join('') + '</div>');
+    const b = $('#chatbox'); b.scrollTop = b.scrollHeight;
+  }
+  async function sendChat() {
+    const inp = $('#chat_in'), t = inp.value.trim(); if (!t) return;
+    S().chat = (S().chat || []).concat({ role: 'user', text: t }).slice(-40); inp.value = '';
+    const b = $('#chatbox'); b.insertAdjacentHTML('beforeend', '<div class="msg user">' + esc(t) + '</div><div class="msg model typing" id="typing">…</div>'); b.scrollTop = b.scrollHeight;
+    try {
+      const r = await CL.ai({ mode: 'chat', messages: S().chat.slice(-16), context: aiContext() });
+      S().chat.push({ role: 'model', text: r.text }); P.save();
+    } catch (e) { S().chat.pop(); P.save(); toast(e.message === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não respondeu: ' + CL.ptErr(e.message), 'red'); }
+    if ($('#chatbox')) chat();
+  }
+
+  // ---------- IA do PB: refeições ----------
+  let mealDraft = null;
+  function mealsCard(k) {
+    const ms = P.meals(k), kc = P.kcal(k);
+    return '<div class="card"><div class="row"><span style="font-size:22px">🍽️</span><div class="grow"><div class="mut" style="font-size:12px">Refeições</div><div class="big">' + kc + '<small class="mut" style="font-size:18px"> / ' + S().settings.kcal + ' kcal</small></div></div><button class="btn" onclick="A.meal()">+ Refeição</button></div>' +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, kc / S().settings.kcal * 100) + '%"></i></div>' +
+      ms.map((m, i) => '<div class="list-i"><span class="grow"><b>' + esc(m.name) + '</b><br><span class="mut" style="font-size:11px">' + (m.time || '') + ' · ' + Math.round(m.kcal) + ' kcal · P ' + Math.round(m.p) + 'g · C ' + Math.round(m.c || 0) + 'g · G ' + Math.round(m.f || 0) + 'g</span></span><button class="x" onclick="A.delMeal(' + i + ')">✕</button></div>').join('') +
+      (P.peekDay(k).kcalBurn ? '<p class="mut" style="font-size:11px;margin-top:6px">⌚ Gasto da band: ' + P.peekDay(k).kcalBurn + ' kcal</p>' : '') + '</div>';
+  }
+  function meal() {
+    mealDraft = { img: null, text: '', res: null };
+    sheet('<h3>🍽️ Nova refeição</h3><p class="mut" style="font-size:12px;margin-top:4px">Tire uma foto e/ou descreva. O PB estima calorias e macros com base na tabela TACO (é uma aproximação).</p>' +
+      '<label class="btn ghost w" style="margin-top:12px">📷 Foto da refeição<input type="file" accept="image/*" capture="environment" style="display:none" onchange="A.mealPhoto(this)"></label><img id="ml_prev" class="mealprev" style="display:none">' +
+      '<label class="lb">Descrição (ajuda muito: quantidades, preparo)</label><textarea class="in" id="ml_txt" rows="3" placeholder="Ex.: 4 colheres de arroz, 1 concha de feijão, 150 g de frango grelhado, salada"></textarea>' +
+      '<div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="ml_go" onclick="A.analyzeMeal()">🐉 Analisar com o PB</button><button class="btn ghost" onclick="A.mealEdit()">Manual</button></div><div id="ml_res"></div>');
+  }
+  function mealPhoto(inp) {
+    const f = inp.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const s = Math.min(1, 1024 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      const du = cv.toDataURL('image/jpeg', 0.8); mealDraft.img = du.split(',')[1];
+      const pv = $('#ml_prev'); pv.src = du; pv.style.display = 'block'; URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+  async function analyzeMeal() {
+    if (!CL.user) { toast('Pra usar a IA, conecte sua conta primeiro.', 'red'); return; }
+    const t = $('#ml_txt').value.trim();
+    if (!mealDraft.img && !t) { toast('Mande uma foto ou uma descrição.', 'red'); return; }
+    const go = $('#ml_go'); go.disabled = true; go.textContent = 'PB analisando…';
+    try { const r = await CL.ai({ mode: 'meal', image: mealDraft.img, text: t }); mealDraft.res = r.result; mealDraft.text = t; mealEdit(r.result); }
+    catch (e) { toast(e.message === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não conseguiu analisar: ' + CL.ptErr(e.message), 'red'); go.disabled = false; go.textContent = '🐉 Analisar com o PB'; }
+  }
+  function mealEdit(r) {
+    const t = r && r.total || {}, items = r && r.itens || [];
+    const name = items.length ? items.slice(0, 3).map(i => i.nome).join(', ') + (items.length > 3 ? '…' : '') : ($('#ml_txt') ? $('#ml_txt').value.trim().slice(0, 40) : '');
+    const hh = new Date(); const time = String(hh.getHours()).padStart(2, '0') + ':' + String(hh.getMinutes()).padStart(2, '0');
+    const f = (id, lb, v) => '<div class="grow"><label class="lb">' + lb + '</label><input class="in" id="' + id + '" inputmode="decimal" value="' + (v == null ? '' : Math.round(v)) + '"></div>';
+    sheet('<h3>🍽️ Confirmar refeição</h3>' +
+      (r ? '<div class="pbsay" style="margin-top:10px"><div class="av sm"></div><div><b>PB · confiança ' + esc(r.confianca || '—') + '</b>' + esc(r.comentario || '') + '</div></div>' +
+        '<div class="card">' + items.map(i => '<div class="xpl"><span>' + esc(i.nome) + ' <small class="mut">' + Math.round(i.porcao_g || 0) + ' g</small></span><span class="hud" style="font-size:12px">' + Math.round(i.kcal || 0) + ' kcal · P' + Math.round(i.proteina_g || 0) + '</span></div>').join('') + '</div>' : '') +
+      '<label class="lb">Nome</label><input class="in" id="ml_name" value="' + esc(name) + '" placeholder="Almoço">' +
+      '<div class="row">' + f('ml_kcal', 'kcal', t.kcal) + f('ml_p', 'Proteína (g)', t.proteina_g) + '</div><div class="row">' + f('ml_c', 'Carbo (g)', t.carbo_g) + f('ml_f', 'Gordura (g)', t.gordura_g) + '</div>' +
+      '<label class="lb">Horário</label><input class="in" id="ml_time" type="time" value="' + time + '">' +
+      '<p class="mut" style="font-size:11px;margin-top:8px">Pode ajustar os números antes de salvar.</p><button class="btn w" style="margin-top:10px" onclick="A.saveMeal()">Salvar refeição</button>');
+  }
+  function saveMeal() {
+    const v = id => num($('#' + id).value) || 0;
+    const m = { name: $('#ml_name').value.trim() || 'Refeição', kcal: v('ml_kcal'), p: v('ml_p'), c: v('ml_c'), f: v('ml_f'), time: $('#ml_time').value, ai: !!(mealDraft && mealDraft.res) };
+    const d = P.day(ui.logDay); (d.meals = d.meals || []).push(m);
+    close(); commit(); render(); toast('Refeição salva: ' + Math.round(m.kcal) + ' kcal · ' + Math.round(m.p) + ' g de proteína');
+  }
+  function delMeal(i) { P.day(ui.logDay).meals.splice(i, 1); commit(); render(); }
+
   // ---------- boot ----------
   lastC = P.compute();
   if (lastC.level > S().seen.level) { S().seen.level = lastC.level; P.save(); }
@@ -700,6 +875,8 @@
   render();
   if (S().active) wake();
   applyAura();
+  sync();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
   (function autoReport() {
     const ws = P.weekStart(P.today()), prev = P.addDays(ws, -7);
     if (S().active || S().seen.report === ws || P.addDays(prev, 6) < S().profile.startDate) { if (!S().seen.report) { S().seen.report = ws; P.save(); } return; }
