@@ -95,6 +95,7 @@
     }
     items.push({ id: 'agua', label: 'Água', ok: water(k) >= S.settings.water, info: (water(k) / 1000).toFixed(1).replace('.', ',') + ' / ' + (S.settings.water / 1000) + ' L' });
     items.push({ id: 'proteina', label: 'Proteína', ok: protein(k) >= S.settings.protein, info: protein(k) + ' / ' + S.settings.protein + ' g' });
+    if (k >= '2026-12-20') items.push({ id: 'creatina', label: 'Tomar creatina', ok: !!d.creatina, info: d.creatina ? '✓ tomada' : 'toque p/ marcar' }); // só a partir do dia em que entrou, p/ não mudar o XP de dias passados
     items.push({ id: 'sono', label: 'Sono registrado', ok: !!(d.sleep && d.sleep.h), info: d.sleep && d.sleep.h ? fmtH(d.sleep.h) : '—' });
     const done = items.filter(i => i.ok).length;
     return { items, done, total: items.length, pct: done / items.length, full: done === items.length };

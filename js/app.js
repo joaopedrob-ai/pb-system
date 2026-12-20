@@ -586,6 +586,7 @@
   }
   function quest(id) {
     if (id === 'treino') { const w = P.workoutFor(P.today()); if (w) start(w); return; }
+    if (id === 'creatina') { const d = P.day(P.today()); d.creatina = !d.creatina; commit(); render(); if (d.creatina) toast('Creatina tomada. +1 na missão.'); return; }
     ui.logDay = P.today(); go('log');
   }
 
