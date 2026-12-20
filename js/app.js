@@ -884,5 +884,9 @@
   // virada do dia com o app aberto
   let curDay = P.today();
   setInterval(() => { if (P.today() !== curDay) { curDay = P.today(); ui.logDay = curDay; commit(true); if (!S().active) render(); } }, 60000);
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update(); }); }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !window.__pbReloaded) { window.__pbReloaded = true; location.reload(); } });
+  }
 })();

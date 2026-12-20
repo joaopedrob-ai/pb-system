@@ -50,7 +50,14 @@
       return token;
     },
     ingestUrl: URL_ + '/functions/v1/ingest',
-    async ai(body) { return await req('/functions/v1/pb-ai', { method: 'POST', body: JSON.stringify(body) }); }
+    async ai(body) {
+      for (let i = 0; i < 2; i++) {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        try { return await req('/functions/v1/pb-ai', { method: 'POST', body: JSON.stringify(body), signal: ctl.signal }); }
+        catch (e) { if (i === 1 || e.status === 401 || e.message === 'no_key') throw (e.name === 'AbortError' ? new Error('O PB demorou demais pra responder (o Google está lento). Tenta de novo em instantes.') : e); }
+        finally { clearTimeout(t); }
+      }
+    }
   };
   window.PB_CLOUD = C;
 })();
