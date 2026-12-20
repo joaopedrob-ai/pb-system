@@ -99,6 +99,27 @@
     if (P.isDeload(k)) t = 'Semana de deload ativa: cargas mais leves, sem perda de XP por queda de desempenho. ' + t;
     return '<div class="sys"><b>[SISTEMA]</b>' + esc(t) + '</div>';
   }
+  // avatar do caçador (foto do usuário; o PB aparece só no balão)
+  function meAv() {
+    const a = S().profile.avatar, n = (S().profile.name || '?').trim();
+    const ini = esc(n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
+    return '<label class="av me' + (a ? '' : ' empty') + '"' + (a ? ' style="background-image:url(' + a + ')"' : '') + '>' + (a ? '' : ini + '<i>📷</i>') +
+      '<input type="file" accept="image/*" hidden onchange="A.setAvatar(this)"></label>';
+  }
+  function setAvatar(inp) {
+    const f = inp.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const z = 256, m = Math.min(img.width, img.height), cv = document.createElement('canvas');
+      cv.width = cv.height = z;
+      cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z);
+      S().profile.avatar = cv.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(url);
+      commit(true); render(); document.querySelectorAll('.av.me').forEach(el => { el.outerHTML = meAv(); }); toast('Avatar atualizado.');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Não consegui abrir essa imagem.', 'red'); };
+    img.src = url;
+  }
+  function delAvatar() { if (!S().profile.avatar) return; delete S().profile.avatar; close(); commit(true); render(); toast('Avatar removido.'); }
   function vHome() {
     const k = P.today(), c = lastC || P.compute(), w = P.workoutFor(k), m = P.mission(k);
     const rem = dueReminders(k);
@@ -112,7 +133,7 @@
     const pct = Math.round(c.into / c.need * 100);
     const done = w && P.sessionsOn(k).some(P.sessComplete);
     return '<div class="scr">' +
-      '<div class="top"><div class="av" onclick="A.go(\'pb\')"></div><div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
+      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
       '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
       sysMsg(k) +
       (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
@@ -486,7 +507,9 @@
   function settings() {
     const p = S().profile, s = S().settings;
     const f = (id, lb, v, im) => '<label class="lb">' + lb + '</label><input class="in" id="' + id + '" value="' + esc(v) + '" inputmode="' + (im || 'decimal') + '">';
-    sheet('<h3>Perfil e metas</h3>' + f('s_name', 'Nome de caçador', p.name, 'text') + '<div class="row"><div class="grow">' + f('s_weight', 'Peso (kg)', fmt(p.weight)) + '</div><div class="grow">' + f('s_height', 'Altura (cm)', p.height) + '</div></div>' +
+    sheet('<h3>Perfil e metas</h3>' +
+      '<div class="row" style="margin-top:10px;align-items:center">' + meAv() + '<div class="grow mut" style="font-size:12px">Toque na foto para trocar seu avatar</div>' + (p.avatar ? '<button class="btn ghost" style="padding:8px 12px;font-size:12px" onclick="A.delAvatar()">Remover</button>' : '') + '</div>' +
+      f('s_name', 'Nome de caçador', p.name, 'text') + '<div class="row"><div class="grow">' + f('s_weight', 'Peso (kg)', fmt(p.weight)) + '</div><div class="grow">' + f('s_height', 'Altura (cm)', p.height) + '</div></div>' +
       '<div class="row"><div class="grow">' + f('s_water', 'Água (ml)', s.water) + '</div><div class="grow">' + f('s_protein', 'Proteína (g)', s.protein) + '</div></div>' +
       '<div class="row"><div class="grow">' + f('s_cardio', 'Cardio dia de treino (min)', s.cardio) + '</div><div class="grow">' + f('s_steps', 'Passos', s.steps) + '</div></div>' +
       f('s_kcal', 'Calorias (referência)', s.kcal) +
@@ -575,7 +598,7 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, settings, saveSettings, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
+    deload, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
     shortcut, newToken, copy: (id) => { const el = $('#' + id); navigator.clipboard.writeText(el.value || el.textContent).then(() => toast('Copiado!')); },
