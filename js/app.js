@@ -795,8 +795,7 @@
     const ms = S().chat || [];
     sheet('<div class="row"><div class="av sm"></div><div class="grow"><h3>PB</h3><div class="mut" style="font-size:11px">Dragão Sombra · seu companheiro</div></div></div>' +
       '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(m => '<div class="msg ' + m.role + '">' + esc(m.text).replace(/\n/g, '<br>') + '</div>').join('') : '<div class="msg model">E aí, Caçador! 🐉 Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') + '</div>' +
-      '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" onclick="A.sendChat()">➤</button></div>' +
-      '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + ['Como foi minha semana?', 'O que treino hoje?', 'Dica pra crescer o peito'].map(q => '<button class="chip" onclick="document.getElementById(\'chat_in\').value=this.textContent;A.sendChat()">' + q + '</button>').join('') + '</div>');
+      '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" onclick="A.sendChat()">➤</button></div>' );
     const b = $('#chatbox'); b.scrollTop = b.scrollHeight;
   }
   async function sendChat() {
