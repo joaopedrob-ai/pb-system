@@ -35,7 +35,7 @@
     { id: 'streak', name: 'Maior sequência', icon: '🔥', th: [5, 15, 40, 100], u: ' treinos', max: true, title: 'Inabalável' },
     { id: 'pr', name: 'Recordes quebrados', icon: '🏆', th: [10, 50, 150, 300], u: '', title: 'Quebra-Recordes' },
     { id: 'cardio', name: 'Cardio acumulado', icon: '🏃', th: [500, 2000, 6000, 15000], u: ' min', title: 'Fôlego de Dragão' },
-    { id: 'vol', name: 'Volume levantado', icon: '🏋️', th: [50, 250, 1000, 3000], u: ' t', title: 'Titã de Ferro' },
+    { id: 'vol', name: 'Volume levantado', icon: '🏋️', th: [50000, 250000, 1000000, 3000000], u: ' kg', title: 'Titã de Ferro' },
     { id: 'perfect', name: 'Semanas perfeitas', icon: '💎', th: [1, 5, 15, 40], u: '', title: 'Perfeccionista' },
     { id: 'mission', name: 'Missões diárias 100%', icon: '✅', th: [10, 50, 150, 365], u: ' dias', title: 'Disciplina Absoluta' },
     { id: 'water', name: 'Metas de água', icon: '💧', th: [10, 60, 180, 365], u: ' dias', title: 'Lorde da Hidratação' },
@@ -48,7 +48,7 @@
     let bench = 0;
     sess.forEach(s => {
       if (P.sessComplete(s)) ev.dung.push({ k: s.date, n: 1 });
-      ev.vol.push({ k: s.date, n: sessVol(s) / 1000 });
+      ev.vol.push({ k: s.date, n: sessVol(s) });
       const e = s.ex.find(x => x.id === 'supino_reto');
       if (e) e.log.forEach(l => { if (l.done && !l.warm) { const v = P.e1rm(+l.w || 0, +l.r || 0); if (v > bench) { bench = v; ev.bench.push({ k: s.date, n: v }); } } });
     });

@@ -5,6 +5,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
   const fmt = n => (n == null ? '' : String(Math.round(n * 10) / 10).replace('.', ','));
+  const fmtK = n => (Math.round(n * 10) / 10).toLocaleString('pt-BR'); // com separador de milhar (ex.: 50.000)
   const S = () => P.S;
   const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -629,9 +630,9 @@
   function medal(i) {
     const m = lastC.medals[i];
     sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + m.icon + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +
-      '<div class="tipb"><b>PROGRESSO</b>' + fmt(m.cur) + m.u + (m.next ? ' / ' + m.next + m.u + ' para ' + Y.TIERS[m.tier + 1] : ' — nível máximo!') + '</div>' +
+      '<div class="tipb"><b>PROGRESSO</b>' + fmtK(m.cur) + m.u + (m.next ? ' / ' + fmtK(m.next) + m.u + ' para ' + Y.TIERS[m.tier + 1] : ' — nível máximo!') + '</div>' +
       (m.next ? '<div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100, m.cur / m.next * 100) + '%"></i></div>' : '') +
-      m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + t + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + Y.TXP[j] + ' XP') + '</span></div>').join('') +
+      m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + fmtK(t) + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + Y.TXP[j] + ' XP') + '</span></div>').join('') +
       '<div class="tipb"><b>TÍTULO (OURO)</b>' + esc(m.title) + '</div>');
   }
   function titles() {
