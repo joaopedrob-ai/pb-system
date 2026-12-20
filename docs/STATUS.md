@@ -1,0 +1,20 @@
+# PB SYSTEM — status do projeto
+
+## No ar
+- App: https://joaopedrob-ai.github.io/pb-system/ (PWA, instalar pelo Safari → Adicionar à Tela de Início)
+- v1 Núcleo: treino ativo com timer, aquecimento, sugestão de carga, XP/níveis/perdas, poções, penalidade, missão diária, registros, calendário, dicas, backup.
+- v1.5 Parte A: medalhas, títulos, baús, auras, missões secundárias, exames de rank, agenda semana/evolução (gráficos), relatório semanal, falas do PB.
+- v1.5 Parte B: conta + sincronização (Supabase, projeto `pb-system`, região São Paulo), chat com o PB e refeições por foto (Gemini via Edge Function `pb-ai`, chave no segredo `GEMINI_API_KEY`), endpoint `ingest` para o Atalho do iPhone.
+- Segurança: RLS em todas as tabelas, cadastros fechados (config + trigger `pb_single_user`).
+
+## Em espera
+- **Atalho da band (Huawei → Apple Saúde → ingest):** a band está sem uso; o app Saúde não tem dados de sono/passos. Retomar quando a band voltar a ser usada (testar Saúde → Explorar → Sono/Passos, depois montar o Atalho passo a passo).
+- **Skins do PB e refinamentos de design:** o usuário quer fazer no computador, com mais calma. Base para skins: `img/pb.webp` (recorte com fundo transparente; original em alta no Drive/assets do usuário).
+
+## Próximo (v2)
+Temporadas + passe + Boss, gerenciador de fases (recomp → lean bulk), editor de treino, refeições salvas, exportação PDF.
+
+## Estrutura
+- `index.html`, `css/app.css`, `sw.js` (cache: incrementar versão `?v=` e `pb-vN` a cada mudança)
+- `js/data.js` (treinos e dicas), `js/engine.js` (estado e XP), `js/system.js` (v1.5 gamificação), `js/cloud.js` (Supabase), `js/app.js` (interface)
+- `supabase/` (schema e Edge Functions)
