@@ -1,7 +1,7 @@
 /* PB SYSTEM service worker — cache-first, funciona offline */
-const V = 'pb-v7';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=7', 'js/data.js?v=7', 'js/engine.js?v=7', 'js/system.js?v=7', 'js/cloud.js?v=7', 'js/app.js?v=7',
-  'img/pb.webp?v=7', 'img/pb-head.jpg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png',
+const V = 'pb-v8';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=8', 'js/data.js?v=8', 'js/engine.js?v=8', 'js/system.js?v=8', 'js/cloud.js?v=8', 'js/app.js?v=8',
+  'img/pb.webp?v=8', 'img/pb-head.jpg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png',
   'fonts/poppins400.woff2', 'fonts/poppins500.woff2', 'fonts/poppins600.woff2', 'fonts/poppins700.woff2', 'fonts/bebas.woff2', 'fonts/chakra600.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

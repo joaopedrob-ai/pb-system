@@ -335,9 +335,10 @@
       '<div class="grow"><label class="lb">Cintura (cm) · semanal</label><input class="in" inputmode="decimal" value="' + fmt(d.waist) + '" placeholder="' + fmt(lastVal('waist')) + '" onchange="A.val(\'waist\',this.value)"></div></div>' +
       '<div class="row"><div class="grow"><label class="lb">Passos</label><input class="in" inputmode="numeric" value="' + (d.steps || '') + '" placeholder="' + st.steps + '" onchange="A.val(\'steps\',this.value)"></div><div class="grow"></div></div></div>' +
       // diário
-      '<div class="card"><div class="row"><span style="font-size:22px">📖</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">📖</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div><button class="chip" onclick="A.diary()">📚 Ver diário</button></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + esc(tg) + '</button>').join('') + '</div>' +
-      '<textarea class="in" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" onchange="A.note(this.value)">' + esc(d.note || '') + '</textarea></div>' +
+      '<textarea class="in" id="dnote" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" oninput="A.noteDraft(this.value)">' + esc(d.note || '') + '</textarea>' +
+      '<div class="row" style="margin-top:10px"><span class="grow mut" id="dstat" style="font-size:12px">' + (d.noteAt ? 'Salvo às ' + hm(d.noteAt) : '') + '</span><button class="btn" onclick="A.saveNote()">💾 Salvar registro</button></div></div>' +
       // poção
       (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">🧪</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
       (d.potion ? '<div class="sys"><b>[POÇÃO]</b>Poção usada neste dia. <u onclick="A.unpotion()">desfazer</u></div>' : '') +
@@ -349,8 +350,27 @@
   function val(f, v) { const d = P.day(ui.logDay); const n = num(v); if (n == null) delete d[f]; else d[f] = n; if (f === 'weight' && n && ui.logDay === P.today()) S().profile.weight = n; commit(true); }
   function sleep(f, v) { const d = P.day(ui.logDay); d.sleep = d.sleep || {}; d.sleep[f] = f === 'h' ? num(v) : v; commit(); render(); }
   function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; P.save(); render(); }
-  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); P.save(); render(); }
+  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); commit(true); render(); }
+  const hm = ts => { const x = new Date(ts); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+  // rascunho: guarda enquanto digita (não perde nada), mas só marca "salvo" no botão
+  function noteDraft(v) { P.day(ui.logDay).note = v; P.save(); const st = $('#dstat'); if (st) st.textContent = 'Não salvo…'; }
   function note(v) { P.day(ui.logDay).note = v; P.save(); }
+  function saveNote() {
+    const el = $('#dnote'), d = P.day(ui.logDay);
+    if (el) d.note = el.value.trim();
+    if (!d.note && !(d.tags && d.tags.length)) { toast('Escreva algo ou marque uma tag primeiro.', 'red'); return; }
+    d.noteAt = Date.now(); commit(); if (el) el.blur(); render();
+    toast('Registro do dia salvo no diário.', '', '[DIÁRIO]');
+  }
+  function diary() {
+    const ks = Object.keys(S().days).filter(k => { const d = S().days[k]; return (d.note || '').trim() || (d.tags && d.tags.length); }).sort().reverse();
+    sheet('<h3>📚 Diário do Caçador <small class="mut" style="font-size:13px;font-weight:400">' + ks.length + ' dia' + (ks.length === 1 ? '' : 's') + '</small></h3>' +
+      (ks.length ? ks.map(k => { const d = S().days[k]; return '<div class="card" style="margin:10px 0 0;padding:12px" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><b class="grow" style="font-size:13px">' + (k === P.today() ? 'Hoje · ' : '') + fdate(k) + '</b><span class="mut" style="font-size:11px">' + (d.noteAt ? hm(d.noteAt) : '') + ' ›</span></div>' +
+        (d.tags && d.tags.length ? '<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">' + d.tags.map(t => '<span class="chip" style="padding:3px 9px;font-size:11px">' + esc(t) + '</span>').join('') + '</div>' : '') +
+        (d.note ? '<div style="font-size:13px;margin-top:6px;white-space:pre-wrap">' + esc(d.note) + '</div>' : '') + '</div>'; }).join('')
+        : '<div class="empty" style="margin-top:12px">Nenhum registro ainda. Escreva como foi o dia e toque em Salvar registro.</div>') +
+      '<button class="btn ghost w" style="margin-top:14px" onclick="A.close()">Fechar</button>');
+  }
   function cardio() {
     sheet('<h3>Registrar cardio</h3><label class="lb">Tipo</label><div class="row" style="flex-wrap:wrap;gap:6px" id="ctypes">' + D.CARDIO_TYPES.map((t, i) => '<button class="chip' + (i === 1 ? ' on' : '') + '" onclick="document.querySelectorAll(\'#ctypes .chip\').forEach(c=>c.classList.remove(\'on\'));this.classList.add(\'on\')">' + t + '</button>').join('') + '</div>' +
       '<label class="lb">Minutos</label><input class="in" id="cmin" inputmode="numeric" placeholder="' + S().settings.cardio + '"><button class="btn w" style="margin-top:14px" onclick="A.saveCardio()">Salvar</button>');
@@ -548,7 +568,7 @@
     go, start, preview, quit, discard, finish, save: saveWorkout, tip, close, setv, check, addSet, delSet,
     timer: s => { audio(); startTimer(s); }, adj: adjTimer, skip: stopTimer,
     logDay: n => { const k = P.addDays(ui.logDay, n); if (k <= P.today()) { ui.logDay = k; render(); } },
-    add, val, sleep, ready, tag, note, cardio, saveCardio, delCardio, potion, unpotion, measures, saveMeasures,
+    add, val, sleep, ready, tag, note, noteDraft, saveNote, diary, cardio, saveCardio, delCardio, potion, unpotion, measures, saveMeasures,
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
