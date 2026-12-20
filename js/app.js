@@ -437,14 +437,14 @@
     return '<div class="datebar" style="margin-top:12px"><button onclick="A.calMove(-1)">‹</button><b>' + MES[m - 1] + ' ' + y + '</b><button onclick="A.calMove(1)">›</button></div>' +
       '<div class="cal">' + cells + '</div>' +
       '<div class="legend"><span style="--c:var(--ok)">Missão 100%</span><span style="--c:var(--warn)">Parcial</span><span style="--c:var(--bad)">Faltou</span><span style="--c:var(--ac)">Descanso</span><span style="--c:var(--pur)">Poção</span></div>' +
-      '<div class="sec">Resumo do mês</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + tr + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(vol)) + ' kg' + '</b></div><div class="bub">Cardio<b>' + cmt + "'</b></div><div class=\"bub\">XP<b class=\"" + (mxp >= 0 ? '' : 'bad') + '">' + mxp + '</b></div></div>' +
+      '<div class="sec">Resumo do mês</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + tr + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(vol)) + ' kg' + '</b></div><div class="bub">Cardio<b>' + cmt + " min</b></div><div class=\"bub\">XP<b class=\"" + (mxp >= 0 ? '' : 'bad') + '">' + mxp + '</b></div></div>' +
       weekSummary();
   }
   function weekSummary() {
     const ws = P.weekStart(P.today());
     let done = 0, sched = 0, cm = 0, wt = 0, sl = [];
     for (let i = 0; i < 7; i++) { const k = P.addDays(ws, i); if (P.workoutFor(k)) { sched++; if (P.trainedOn(k)) done++; } cm += P.cardioMin(k); wt += P.water(k); const d = P.peekDay(k); if (d.sleep && d.sleep.h) sl.push(+d.sleep.h); }
-    return '<div class="sec">Esta semana</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + done + '/' + sched + '</b></div><div class="bub">Cardio<b>' + cm + "'</b></div><div class=\"bub\">Água<b>" + fmt(wt / 1000) + 'L</b></div><div class="bub">Sono<b>' + (sl.length ? P.fmtH(sl.reduce((a, b) => a + b, 0) / sl.length) : '—') + '</b></div></div>';
+    return '<div class="sec">Esta semana</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="bub">Treinos<b>' + done + '/' + sched + '</b></div><div class="bub">Cardio<b>' + cm + " min</b></div><div class=\"bub\">Água<b>" + fmt(wt / 1000) + ' L</b></div><div class="bub">Sono<b>' + (sl.length ? P.fmtH(sl.reduce((a, b) => a + b, 0) / sl.length) : '—') + '</b></div></div>';
   }
   function calYear() {
     const y = +ui.calMonth.slice(0, 4);
@@ -572,7 +572,7 @@
   function exportJSON() { download('pbsystem-backup-' + P.today() + '.json', JSON.stringify(S()), 'application/json'); }
   function exportCSV() {
     const rows = [['data', 'treino', 'exercicio', 'serie', 'kg', 'reps']];
-    S().sessions.forEach(s => s.ex.forEach(e => { let n = 0; e.log.forEach(l => { if (l.done && !l.warm) rows.push([s.date, s.name, e.name, ++n, l.w, l.r]); }); }));
+    S().sessions.forEach(s => s.ex.forEach(e => { let n = 0; e.log.forEach(l => { if (l.done && !l.warm) rows.push([s.date.split('-').reverse().join('/'), s.name, e.name, ++n, String(l.w).replace('.', ','), l.r]); }); }));
     download('pbsystem-treinos-' + P.today() + '.csv', rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv');
   }
   function importJSON(inp) {
@@ -776,7 +776,7 @@
       if (p.steps) { d.steps = Math.round(p.steps); got.push(d.steps + ' passos'); }
       if (p.kcal) { d.kcalBurn = Math.round(p.kcal); got.push(d.kcalBurn + ' kcal gastas'); }
       if (p.hr_rest) d.hr = Math.round(p.hr_rest);
-      if (p.weight) { d.weight = p.weight; got.push(p.weight + ' kg'); }
+      if (p.weight) { d.weight = p.weight; got.push(fmt(p.weight) + ' kg'); }
       if (p.water_ml) { d.water = (d.water || 0) + Math.round(p.water_ml); got.push('+' + Math.round(p.water_ml) + ' ml de água'); }
       if (p.cardio_min) { (d.cardio = d.cardio || []).push({ type: p.cardio_type || 'Band', min: Math.round(p.cardio_min) }); got.push(Math.round(p.cardio_min) + ' min de cardio'); }
     });
@@ -826,7 +826,7 @@
     const c = lastC, k = P.today(), st = S(), w = P.workoutFor(k), a = P.attrs();
     const last = [...st.sessions].slice(-6).map(s => s.date + ' ' + s.name + ': ' + s.ex.map(e => { const l = e.log.filter(x => x.done && !x.warm); return l.length ? e.name + ' ' + l.map(x => fmt(x.w) + 'x' + x.r).join('/') : ''; }).filter(Boolean).join('; ')).join('\n');
     let sl = []; for (let i = 0; i < 7; i++) { const d = P.peekDay(P.addDays(k, -i)); if (d.sleep && d.sleep.h) sl.push(+d.sleep.h); }
-    const wts = Object.keys(st.days).sort().filter(x => st.days[x].weight).slice(-4).map(x => x + ': ' + st.days[x].weight + 'kg').join(', ');
+    const wts = Object.keys(st.days).sort().filter(x => st.days[x].weight).slice(-4).map(x => x.split('-').reverse().join('/') + ': ' + fmt(st.days[x].weight) + ' kg').join(', ');
     return ['Caçador: ' + st.profile.name + ' · homem · ' + st.profile.height + ' cm · ' + st.profile.weight + ' kg · treina há 2 anos, 5x/semana à noite, academia completa.',
       'Objetivos: ganhar massa (meta 85 kg), barriga definida. Prioridades: peito e braços. Fase atual: recomposição.',
       'Metas diárias: água ' + st.settings.water + ' ml, proteína ' + st.settings.protein + ' g, ~' + st.settings.kcal + ' kcal, cardio ' + st.settings.cardio + ' min em dia de treino.',
