@@ -44,8 +44,28 @@
     { id: 'boss', name: 'Bosses derrotados', icon: '🐲', th: [1, 3, 6, 12], u: '', title: 'Caçador de Bosses' },
     { id: 'bench', name: 'Supino reto (1RM est.)', icon: '🦾', th: [80, 100, 120, 140], u: ' kg', max: true, title: 'Peito de Aço' }
   ];
+  // ---------- MEDALHAS DE FORÇA (1RM estimado de cada exercício com carga) ----------
+  const GICON = { Peito: '🛡️', Costas: '🪽', Ombro: '🎯', 'Ombro posterior': '🎯', Tríceps: '💪', Bíceps: '💪', Braço: '💪', Quadríceps: '🦵', Posterior: '🦵', Glúteos: '🍑', Adutores: '🦵', Abdutores: '🍑', Abdômen: '🧱', Panturrilha: '🦶', Trapézio: '⛰️' };
+  const LIFT_F = [1.1, 1.25, 1.5, 1.75], LIFT_XP = [50, 100, 200, 400];
+  const nice = x => x >= 20 ? Math.round(x / 2.5) * 2.5 : Math.round(x * 2) / 2;
+  function liftMedals() {
+    const seen = {}, out = [];
+    Object.values(D.WORKOUTS).forEach(w => w.ex.forEach(p => { if (!seen[p.id]) seen[p.id] = p; }));
+    Object.keys(seen).forEach(id => {
+      const ex = D.EX[id], p = seen[id];
+      if (!ex || id === 'supino_reto' || (ex.unit && ex.unit !== 'kg')) return; // supino reto já tem a medalha própria
+      let base = p.load > 0 ? P.e1rm(p.load, p.min) : null;
+      if (!base) { const h = P.history(id); if (h.length) { const f = h[h.length - 1]; base = Math.max(...f.sets.map(x => P.e1rm(+x.w || 0, +x.r || 0))); } } // sem carga inicial: parte do 1º registro
+      if (!(base > 0)) return;
+      const th = []; LIFT_F.forEach(f => { let v = nice(base * f); if (th.length && v <= th[th.length - 1]) v = th[th.length - 1] + (v >= 20 ? 2.5 : 0.5); th.push(v); });
+      out.push({ id: 'lift_' + id, ex: id, lift: true, name: ex.name + ' (1RM est.)', icon: GICON[ex.grp] || '🏋️', th, u: ' kg', max: true, title: null, xp: LIFT_XP, base: Math.round(base * 10) / 10 });
+    });
+    return out;
+  }
+  const allMedals = () => MEDALS.concat(liftMedals());
   function medalEvents(log, prs) {
-    const ev = {}; MEDALS.forEach(m => ev[m.id] = []);
+    const ev = {}; allMedals().forEach(m => ev[m.id] = []);
+    const lbest = {};
     const sess = [...S().sessions].sort((a, b) => a.start - b.start);
     let bench = 0;
     sess.forEach(s => {
@@ -53,6 +73,7 @@
       ev.vol.push({ k: s.date, n: sessVol(s) });
       const e = s.ex.find(x => x.id === 'supino_reto');
       if (e) e.log.forEach(l => { if (l.done && !l.warm) { const v = P.e1rm(+l.w || 0, +l.r || 0); if (v > bench) { bench = v; ev.bench.push({ k: s.date, n: v }); } } });
+      s.ex.forEach(x => { const id = 'lift_' + x.id; if (!ev[id]) return; x.log.forEach(l => { if (l.done && !l.warm && +l.w > 0) { const v = P.e1rm(+l.w, +l.r || 0); if (v > (lbest[id] || 0)) { lbest[id] = v; ev[id].push({ k: s.date, n: v }); } } }); });
     });
     prs.forEach(p => ev.pr.push({ k: p.k, n: 1 }));
     ev.boss = window.PB_SEASON ? window.PB_SEASON.bossWins().map(b => ({ k: b.k, n: 1 })) : [];
@@ -71,7 +92,7 @@
     return ev;
   }
   function medalState(ev) {
-    return MEDALS.map(m => {
+    return allMedals().map(m => {
       let cur = 0; const dates = [];
       ev[m.id].forEach(x => { cur = m.max ? Math.max(cur, x.n) : cur + x.n; m.th.forEach((t, i) => { if (!dates[i] && cur >= t) dates[i] = x.k; }); });
       const tier = dates.filter(Boolean).length - 1;
@@ -174,7 +195,7 @@
       const { log, add, prs } = ctx;
       // medalhas
       const ms = medalState(medalEvents(log, prs));
-      ms.forEach(m => m.dates.forEach((k, i) => { if (k) add(k, TXP[i], 'Medalha ' + TIERS[i] + ' · ' + m.name); }));
+      ms.forEach(m => m.dates.forEach((k, i) => { if (k) add(k, (m.xp || TXP)[i], 'Medalha ' + TIERS[i] + ' · ' + m.name); }));
       ctx.medals = ms;
       // missões secundárias
       const weeks = new Set(); eachDay(k => weeks.add(P.weekStart(k)));
@@ -203,7 +224,7 @@
     const RT = { D: 'Explorador', C: 'Veterano', B: 'Elite', A: 'Comandante', S: 'Soberano do Dragão' };
     const L = Math.floor((c.rankIdx || 0) / 3);
     Object.keys(RT).forEach((r, i) => out.push({ id: 'rank' + r, name: RT[r], how: 'Alcançar o Rank ' + r, ok: L >= i + 1 }));
-    (c.medals || []).forEach(m => out.push({ id: 'm_' + m.id, name: m.title, how: 'Medalha de Ouro · ' + m.name, ok: m.tier >= 2 }));
+    (c.medals || []).filter(m => m.title).forEach(m => out.push({ id: 'm_' + m.id, name: m.title, how: 'Medalha de Ouro · ' + m.name, ok: m.tier >= 2 }));
     if (window.PB_SEASON) window.PB_SEASON.titleList().forEach(t => out.push(t));
     out[0].ok = true;
     return out;

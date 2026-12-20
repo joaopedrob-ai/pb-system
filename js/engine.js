@@ -93,6 +93,14 @@
   const meals = k => peekDay(k).meals || [];
   const protein = k => Math.round((peekDay(k).protein || 0) + meals(k).reduce((a, m) => a + (+m.p || 0), 0));
   const kcal = k => Math.round(meals(k).reduce((a, m) => a + (+m.kcal || 0), 0));
+  // "Tomar T": a cada 15 dias contando da última vez que foi marcado (base: 15/12/2026).
+  // Se esquecer no dia, continua aparecendo nos dias seguintes até marcar.
+  const T_BASE = '2026-12-15', T_EVERY = 15;
+  function tDue(k) {
+    let last = T_BASE;
+    for (const x of Object.keys(S.days)) if (S.days[x].tt && x < k && x > last) last = x;
+    return addDays(last, T_EVERY);
+  }
   function mission(k) {
     const w = workoutFor(k), d = peekDay(k), items = [];
     if (w) {
@@ -102,6 +110,7 @@
     }
     items.push({ id: 'agua', label: 'Água', ok: water(k) >= S.settings.water, info: (water(k) / 1000).toFixed(1).replace('.', ',') + ' / ' + (S.settings.water / 1000) + ' L' });
     items.push({ id: 'proteina', label: 'Proteína', ok: protein(k) >= S.settings.protein, info: protein(k) + ' / ' + S.settings.protein + ' g' });
+    if (d.tt || k >= tDue(k)) { const due = tDue(k), late = Math.round((parse(k) - parse(due)) / 864e5); items.push({ id: 'tt', label: 'Tomar T', ok: !!d.tt, info: d.tt ? '✓ tomado' : late > 0 ? 'atrasado ' + late + ' dia' + (late > 1 ? 's' : '') : 'hoje · a cada 15 dias' }); }
     if (k >= '2026-12-20') items.push({ id: 'creatina', label: 'Tomar creatina', ok: !!d.creatina, info: d.creatina ? '✓ tomada' : 'toque p/ marcar' }); // só a partir do dia em que entrou, p/ não mudar o XP de dias passados
     items.push({ id: 'sono', label: 'Sono registrado', ok: !!(d.sleep && d.sleep.h), info: d.sleep && d.sleep.h ? fmtH(d.sleep.h) : '—' });
     const done = items.filter(i => i.ok).length;
@@ -239,7 +248,7 @@
     return m.done ? 'partial' : (k === t ? 'today' : (workoutFor(k) ? 'partial' : 'rest'));
   }
 
-  window.PB = { get S() { return S; }, set S(v) { S = v; }, KEY, defaults, migrate, save, day, peekDay, dk, parse, addDays, today, weekStart,
+  window.PB = { get S() { return S; }, set S(v) { S = v; }, KEY, defaults, migrate, save, tDue, day, peekDay, dk, parse, addDays, today, weekStart,
     workoutFor, planned, suggestion, warmups, history, e1rm, sessionsOn, plannedSets, doneSets, sessComplete, trainedOn, isDeload,
     cardioMin, water, protein, meals, kcal, mission, fmtH, potionsLeft, missed, penaltyFor, compute, levelInfo, attrs, streak, stats, dayStatus, round };
 })();

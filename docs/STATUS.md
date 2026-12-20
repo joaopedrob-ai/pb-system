@@ -9,6 +9,7 @@
 
 - v2 (em andamento): **gerenciador de fases** (`js/phase.js`): recomposição ↔ bulking limpo, ajuste semanal automático de calorias (±100–150 kcal, toda segunda, comparando médias de peso), recomendação de troca de fase (cintura parada/≤45% da altura; meta de peso 85 kg ou cintura +3 cm no bulking). Menu PB → Fase atual.
 - v2: **Temporadas + passe + Boss** (`js/season.js`): temporadas de 8 semanas (a 1ª começa na segunda seguinte ao primeiro uso), 7 temas que se repetem; passe com 30 marcos (600 XP cada; XP líquido ganho dentro da temporada; marcos nunca regridem) com emblemas, bônus +150 XP, poções, molduras, títulos e auras exclusivas; semana 8 vira deload automático; Boss = recorde (1RM est.) do exercício principal antes da temporada + 5%, janela da semana 8 até 7 dias depois, +500 XP e medalha Caçador de Bosses; relatório da temporada abre sozinho quando ela acaba. Menu PB → Temporada e passe; card na tela inicial.
+- Missão "Tomar T" a cada 15 dias, contando da última vez que foi marcada (base 15/12/2026; se esquecer, fica pendente até marcar). Boss: alvo acompanha a progressão (melhor 1RM est. até a janela + 3%, mín. +2,5 kg). Medalhas de força para cada exercício com carga (+10/25/50/75% sobre a carga inicial; 50/100/200/400 XP).
 
 ## Em espera
 - **Atalho da band (Huawei → Apple Saúde → ingest):** a band está sem uso; o app Saúde não tem dados de sono/passos. Retomar quando a band voltar a ser usada (testar Saúde → Explorar → Sono/Passos, depois montar o Atalho passo a passo).

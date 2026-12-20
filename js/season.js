@@ -131,9 +131,11 @@
     const from = P.addDays(startOf(n), 49), to = P.addDays(endOf(n), 7); // semana 8 + 7 dias de tolerância
     const sets = [];
     [...S().sessions].sort((a, b2) => a.start - b2.start).forEach(s => s.ex.forEach(e => { if (e.id === b.id) e.log.forEach(l => { if (l.done && !l.warm && +l.w > 0) sets.push({ k: s.date, w: +l.w, r: +l.r, e: P.e1rm(+l.w, +l.r) }); }); }));
-    const before = sets.filter(x => x.k < startOf(n)), inSeason = sets.filter(x => x.k >= startOf(n) && x.k < from);
-    const base = before.length ? Math.max(...before.map(x => x.e)) : inSeason.length ? Math.max(...inSeason.map(x => x.e)) : null;
-    const target = base ? Math.ceil(base * 1.05 * 2) / 2 : null;
+    // o alvo acompanha a progressão: melhor 1RM estimado até a véspera da janela (ou até hoje, antes dela abrir) + 3% (mín. +2,5 kg)
+    const lim = P.today() < from ? P.addDays(P.today(), 1) : from;
+    const before = sets.filter(x => x.k < lim);
+    const base = before.length ? Math.max(...before.map(x => x.e)) : null;
+    const target = base ? Math.ceil(Math.max(base * 1.03, base + 2.5) * 2) / 2 : null;
     const tries = sets.filter(x => x.k >= from && x.k <= to);
     const best = tries.length ? Math.max(...tries.map(x => x.e)) : 0;
     const win = target ? tries.find(x => x.e >= target) : null;

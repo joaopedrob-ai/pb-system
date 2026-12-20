@@ -55,7 +55,7 @@
       if (diff > 0) toast('+' + diff + ' XP', '', '[XP]');
       else if (diff < 0) toast(diff + ' XP', 'red', '[XP]');
     }
-    if (lastC && lastC.medals && c.medals) c.medals.forEach((m, i) => { const o = lastC.medals[i]; if (o && m.tier > o.tier) setTimeout(() => toast('Medalha ' + Y.TIERS[m.tier] + ' · ' + m.name + ' (+' + Y.TXP[m.tier] + ' XP)', 'gold', '[MEDALHA]'), 500); });
+    if (lastC && lastC.medals && c.medals) c.medals.forEach((m, i) => { const o = lastC.medals[i]; if (o && m.tier > o.tier) setTimeout(() => toast('Medalha ' + Y.TIERS[m.tier] + ' · ' + m.name + ' (+' + (m.xp || Y.TXP)[m.tier] + ' XP)', 'gold', '[MEDALHA]'), 500); });
     if (c.rankIdx > (S().seen.rankBest || 0)) { const up = Math.floor(c.rankIdx / 3) > Math.floor((S().seen.rankBest || 0) / 3); S().seen.rankBest = c.rankIdx; P.save(); if (lastC) setTimeout(() => toast('Promovido: ' + c.rank.label + (up ? ' — nova aura liberada!' : ''), 'gold', '[RANK]'), 700); }
     if (c.level > (S().seen.levelMax || 1)) { S().seen.levelMax = c.level; P.save(); }
     if (c.level > S().seen.level) { S().seen.level = c.level; P.save(); levelUp(c); }
@@ -498,7 +498,7 @@
       '<div class="pbhero"><div class="art"></div><div class="ov2"><div class="row"><div class="grow"><div class="hud ac" style="font-size:12px">' + c.rank.label.toUpperCase() + '</div><div class="h1" style="font-size:44px">NÍVEL ' + c.level + '</div></div><div class="center"><div class="big">' + c.total + '</div><div class="mut" style="font-size:10px">XP TOTAL</div></div></div>' +
       '<div class="bar"><i style="width:' + Math.round(c.into / c.need * 100) + '%"></i></div><div class="mut hud" style="font-size:11px;margin-top:4px">' + c.into + ' / ' + c.need + ' XP para o nível ' + (c.level + 1) + '</div></div></div>' +
       '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="A.chat()">💬 Conversar</button><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
-      '<div class="sec">Medalhas <small>' + c.medals.filter(m => m.tier >= 0).length + '/' + c.medals.length + '</small></div><div class="medals">' + c.medals.map((m, i) => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + i + ')"><span>' + m.icon + '</span><small>' + (m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>' +
+      medalGrid(c, false, 'Medalhas') + medalGrid(c, true, 'Medalhas de força') +
       '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
       '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(st.vol)) + ' kg</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
       '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
@@ -538,13 +538,13 @@
     const st = b.win ? '<div class="sys" style="margin-top:10px"><b>[DERROTADO]</b>' + fdate(b.win.k) + ': ' + fmt(b.win.w) + ' kg × ' + b.win.r + ' (1RM est. ' + fmt(b.win.e) + ' kg). +' + Z.BOSS_XP + ' XP.</div>'
       : b.lost ? '<div class="sys red" style="margin-top:10px"><b>[O BOSS ESCAPOU]</b>A janela fechou em ' + fdate(b.to) + '. Na próxima temporada tem outro.</div>'
       : b.open ? '<div class="sys gold" style="margin-top:10px"><b>[JANELA ABERTA]</b>Até ' + fdate(b.to) + '. Faça no treino que tem ' + esc(b.exName) + ': qualquer série válida que bata o alvo derrota o Boss.</div>'
-      : '<p class="mut" style="font-size:12px;margin-top:8px">Aparece na semana 8 (' + fdate(b.from) + ') e fica até ' + fdate(b.to) + '. Use a semana de deload para chegar descansado.</p>';
+      : '<p class="mut" style="font-size:12px;margin-top:8px">Aparece na semana 8 (' + fdate(b.from) + ') e fica até ' + fdate(b.to) + '. Use a semana de deload para chegar descansado. O alvo acompanha a sua evolução (seu recorde + 3%, mín. +2,5 kg) e trava quando a janela abre.</p>';
     return '<div class="card boss"><div class="row" style="align-items:center"><div style="font-size:40px">' + b.icon + '</div><div class="grow"><div class="hud" style="font-size:11px;color:var(--bad)">BOSS DA TEMPORADA</div><b style="font-size:17px">' + esc(b.name) + '</b><div class="mut" style="font-size:12px">' + esc(b.exName) + '</div></div></div>' +
       (b.target ? '<div class="row" style="margin-top:10px;font-size:12px"><span class="grow mut">HP do Boss</span><span class="hud">' + (b.win ? 0 : b.hp) + '%</span></div><div class="bar hp"><i style="width:' + (b.win ? 0 : b.hp) + '%"></i></div>' +
-        '<div class="xpl"><span>Alvo (1RM estimado)</span><span class="hud">' + fmt(b.target) + ' kg</span></div><div class="xpl"><span>Seu recorde antes da temporada</span><span class="hud">' + fmt(b.base) + ' kg</span></div>' +
+        '<div class="xpl"><span>Alvo (1RM estimado)</span><span class="hud">' + fmt(b.target) + ' kg</span></div><div class="xpl"><span>' + (b.upcoming ? 'Seu recorde até agora' : 'Seu recorde quando a janela abriu') + '</span><span class="hud">' + fmt(b.base) + ' kg</span></div>' +
         (b.best ? '<div class="xpl"><span>Melhor tentativa</span><span class="hud">' + fmt(b.best) + ' kg</span></div>' : '') +
         (!b.win ? '<div class="tipb" style="font-size:13px;margin-top:8px"><b>COMO DERROTAR</b>Qualquer uma destas séries vence: ' + b.plan.map(x => fmt(x.w) + ' kg × ' + x.r).join(' · ') + '</div>' : '')
-        : '<p class="mut" style="font-size:12px;margin-top:8px">Registre ' + esc(b.exName) + ' nos treinos para revelar o alvo do Boss (seu recorde + 5%).</p>') + st + '</div>';
+        : '<p class="mut" style="font-size:12px;margin-top:8px">Registre ' + esc(b.exName) + ' nos treinos para revelar o alvo do Boss (seu recorde + 3%).</p>') + st + '</div>';
   }
   function season(n) {
     n = n || Z.current();
@@ -711,6 +711,7 @@
   }
   function quest(id) {
     if (id === 'treino') { const w = P.workoutFor(P.today()); if (w) start(w); return; }
+    if (id === 'tt') { const d = P.day(P.today()); d.tt = !d.tt; commit(); render(); if (d.tt) toast('T marcado. Próxima dose: ' + fdate(P.addDays(P.today(), 15)) + '.'); return; }
     if (id === 'creatina') { const d = P.day(P.today()); d.creatina = !d.creatina; commit(); render(); if (d.creatina) toast('Creatina tomada. +1 na missão.'); return; }
     ui.logDay = P.today(); go('log');
   }
@@ -752,13 +753,18 @@
     return '<div class="sec">Missões secundárias <small>semana · +150 XP cada</small></div><div class="card" style="margin-top:0">' +
       ms.map(m => '<div class="q ' + (m.done ? 'ok' : '') + '"><div class="ck">' + (m.done ? '✓' : '') + '</div><span class="lbl" style="font-size:13px">' + esc(m.txt) + '</span><em>' + m.cur + '/' + m.need + '</em></div>').join('') + '</div>';
   }
+  function medalGrid(c, lift, title) {
+    const ms = c.medals.map((m, i) => Object.assign({ i }, m)).filter(m => !!m.lift === lift);
+    return '<div class="sec">' + title + ' <small>' + ms.filter(m => m.tier >= 0).length + '/' + ms.length + '</small></div><div class="medals">' + ms.map(m => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + m.i + ')"><span>' + m.icon + '</span><small>' + (lift ? esc(D.EX[m.ex].name.split(' ').slice(0, 2).join(' ')) : m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>').join('') + '</div>';
+  }
   function medal(i) {
     const m = lastC.medals[i];
     sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + m.icon + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +
       '<div class="tipb"><b>PROGRESSO</b>' + fmtK(m.cur) + m.u + (m.next ? ' / ' + fmtK(m.next) + m.u + ' para ' + Y.TIERS[m.tier + 1] : ' — nível máximo!') + '</div>' +
       (m.next ? '<div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100, m.cur / m.next * 100) + '%"></i></div>' : '') +
-      m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + fmtK(t) + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + Y.TXP[j] + ' XP') + '</span></div>').join('') +
-      '<div class="tipb"><b>TÍTULO (OURO)</b>' + esc(m.title) + '</div>');
+      m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + fmtK(t) + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + (m.xp || Y.TXP)[j] + ' XP') + '</span></div>').join('') +
+      (m.lift ? '<div class="tipb"><b>COMO FUNCIONA</b>As metas partem da sua carga inicial nesse exercício (1RM estimado ' + fmt(m.base) + ' kg): +10%, +25%, +50% e +75%.</div>' : '') +
+      (m.title ? '<div class="tipb"><b>TÍTULO (OURO)</b>' + esc(m.title) + '</div>' : ''));
   }
   function titles() {
     const ts = Y.titles(lastC);
@@ -804,7 +810,7 @@
       const k = P.addDays(ws, i), w = P.workoutFor(k), st = P.dayStatus(k), m = P.mission(k), ss = P.sessionsOn(k);
       const xp = c.log.filter(x => x.k === k).reduce((a, x) => a + x.xp, 0);
       out += '<div class="card wkday ' + st + '" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><div class="grow"><b>' + fdate(k) + '</b> <span class="mut" style="font-size:12px">' + (w ? D.WORKOUTS[w].name : 'Descanso') + '</span></div>' + (k <= P.today() && k >= S().profile.startDate ? '<span class="hud ' + (xp >= 0 ? 'ac' : 'bad') + '">' + (xp >= 0 ? '+' : '') + xp + ' XP</span>' : '') + '</div>' +
-        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', creatina: '💊', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + fmtK(Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0))) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
+        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', creatina: '💊', tt: '💉', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + fmtK(Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0))) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
     }
     return out + '<button class="btn ghost w" style="margin-top:12px" onclick="A.report(\'' + ws + '\')">📊 Relatório desta semana</button>';
   }
