@@ -325,10 +325,6 @@
       '<div class="card"><div class="row"><span style="font-size:22px">😴</span><div class="grow"><div class="mut" style="font-size:12px">Sono (noite anterior)</div></div></div>' +
       '<div class="row" style="margin-top:6px"><div class="grow"><label class="lb">Horas</label><input class="in" inputmode="decimal" value="' + (d.sleep ? fmt(d.sleep.h) : '') + '" placeholder="7,5" onchange="A.sleep(\'h\',this.value)"></div>' +
       '<div class="grow"><label class="lb">Qualidade</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (d.sleep && +d.sleep.q === q ? ' on' : '') + '" style="padding:9px 0;flex:1;justify-content:center" onclick="A.sleep(\'q\',' + q + ')">' + q + '</button>').join('') + '</div></div></div></div>' +
-      // prontidão
-      '<div class="card"><div class="row"><span style="font-size:22px">⚡</span><div class="grow"><div class="mut" style="font-size:12px">Check-in de prontidão</div></div>' + (r.e ? '<b class="hud ' + (readyScore(r) >= 60 ? 'ok' : 'bad') + '">' + readyScore(r) + '%</b>' : '') + '</div>' +
-      [['e', 'Energia'], ['m', 'Disposição'], ['s', 'Dor muscular (5 = nenhuma)']].map(([f, lb]) => '<label class="lb">' + lb + '</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (+r[f] === q ? ' on' : '') + '" style="padding:8px 0;flex:1;justify-content:center" onclick="A.ready(\'' + f + '\',' + q + ')">' + q + '</button>').join('') + '</div>').join('') +
-      (r.e && readyScore(r) < 50 ? '<div class="sys red"><b>[SISTEMA]</b>Prontidão baixa. Treine, mas pode fazer RIR 2–3 hoje.</div>' : '') + '</div>' +
       // corpo
       '<div class="card"><div class="row"><span style="font-size:22px">⚖️</span><div class="grow"><div class="mut" style="font-size:12px">Corpo</div></div><button class="chip" onclick="A.measures()">📏 Medidas</button></div>' +
       '<div class="row"><div class="grow"><label class="lb">Peso (kg)</label><input class="in" inputmode="decimal" value="' + fmt(d.weight) + '" placeholder="' + fmt(lastVal('weight') || S().profile.weight) + '" onchange="A.val(\'weight\',this.value)"></div>' +
@@ -336,9 +332,13 @@
       '<div class="row"><div class="grow"><label class="lb">Passos</label><input class="in" inputmode="numeric" value="' + (d.steps || '') + '" placeholder="' + st.steps + '" onchange="A.val(\'steps\',this.value)"></div><div class="grow"></div></div></div>' +
       // diário
       '<div class="card"><div class="row"><span style="font-size:22px">📖</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div><button class="chip" onclick="A.diary()">📚 Ver diário</button></div>' +
+      '<div class="row" style="margin-top:10px"><b class="grow" style="font-size:13px">⚡ Check-in de prontidão</b>' + (r.e ? '<b class="hud ' + (readyScore(r) >= 60 ? 'ok' : 'bad') + '">' + readyScore(r) + '%</b>' : '') + '</div>' +
+      [['e', 'Energia'], ['m', 'Disposição'], ['s', 'Dor muscular (5 = nenhuma)']].map(([f, lb]) => '<label class="lb">' + lb + '</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (+r[f] === q ? ' on' : '') + '" style="padding:8px 0;flex:1;justify-content:center" onclick="A.ready(\'' + f + '\',' + q + ')">' + q + '</button>').join('') + '</div>').join('') +
+      (r.e && readyScore(r) < 50 ? '<div class="sys red"><b>[SISTEMA]</b>Prontidão baixa. Treine, mas pode fazer RIR 2–3 hoje.</div>' : '') +
+      '<b style="display:block;font-size:13px;margin-top:16px">📝 Como foi o dia</b>' +
       '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + esc(tg) + '</button>').join('') + '</div>' +
       '<textarea class="in" id="dnote" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" oninput="A.noteDraft(this.value)">' + esc(d.note || '') + '</textarea>' +
-      '<div class="row" style="margin-top:10px"><span class="grow mut" id="dstat" style="font-size:12px">' + (d.noteAt ? 'Salvo às ' + hm(d.noteAt) : '') + '</span><button class="btn" onclick="A.saveNote()">💾 Salvar registro</button></div></div>' +
+      '<div class="row" style="margin-top:10px"><span class="grow mut" id="dstat" style="font-size:12px">' + (d.noteDirty ? 'Não salvo…' : d.noteAt ? 'Salvo às ' + hm(d.noteAt) : '') + '</span><button class="btn" onclick="A.saveNote()">💾 Salvar registro</button></div></div>' +
       // poção
       (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">🧪</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
       (d.potion ? '<div class="sys"><b>[POÇÃO]</b>Poção usada neste dia. <u onclick="A.unpotion()">desfazer</u></div>' : '') +
@@ -349,26 +349,29 @@
   function add(f, n) { const d = P.day(ui.logDay); d[f] = Math.max(0, (d[f] || 0) + n); commit(); render(); }
   function val(f, v) { const d = P.day(ui.logDay); const n = num(v); if (n == null) delete d[f]; else d[f] = n; if (f === 'weight' && n && ui.logDay === P.today()) S().profile.weight = n; commit(true); }
   function sleep(f, v) { const d = P.day(ui.logDay); d.sleep = d.sleep || {}; d.sleep[f] = f === 'h' ? num(v) : v; commit(); render(); }
-  function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; P.save(); render(); }
-  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); commit(true); render(); }
+  function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; d.noteDirty = true; P.save(); render(); }
+  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); d.noteDirty = true; commit(true); render(); }
   const hm = ts => { const x = new Date(ts); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
   // rascunho: guarda enquanto digita (não perde nada), mas só marca "salvo" no botão
-  function noteDraft(v) { P.day(ui.logDay).note = v; P.save(); const st = $('#dstat'); if (st) st.textContent = 'Não salvo…'; }
+  function noteDraft(v) { const d = P.day(ui.logDay); d.note = v; d.noteDirty = true; P.save(); const st = $('#dstat'); if (st) st.textContent = 'Não salvo…'; }
   function note(v) { P.day(ui.logDay).note = v; P.save(); }
   function saveNote() {
     const el = $('#dnote'), d = P.day(ui.logDay);
     if (el) d.note = el.value.trim();
-    if (!d.note && !(d.tags && d.tags.length)) { toast('Escreva algo ou marque uma tag primeiro.', 'red'); return; }
-    d.noteAt = Date.now(); commit(); if (el) el.blur(); render();
+    if (!hasEntry(d)) { toast('Faça o check-in, marque uma tag ou escreva algo primeiro.', 'red'); return; }
+    delete d.noteDirty; d.noteAt = Date.now(); commit(); if (el) el.blur(); render();
     toast('Registro do dia salvo no diário.', '', '[DIÁRIO]');
   }
+  const hasEntry = d => !!((d.note || '').trim() || (d.tags && d.tags.length) || (d.ready && d.ready.e));
+  const readyLine = d => { const r = d.ready; if (!r || !r.e) return ''; const sc = readyScore(r); return '<div style="font-size:12px;margin-top:6px">⚡ Prontidão <b class="hud ' + (sc >= 60 ? 'ok' : 'bad') + '">' + sc + '%</b> <span class="mut">· energia ' + (r.e || '—') + ' · disposição ' + (r.m || '—') + ' · dor ' + (r.s || '—') + '</span></div>'; };
   function diary() {
-    const ks = Object.keys(S().days).filter(k => { const d = S().days[k]; return (d.note || '').trim() || (d.tags && d.tags.length); }).sort().reverse();
+    const ks = Object.keys(S().days).filter(k => hasEntry(S().days[k])).sort().reverse();
     sheet('<h3>📚 Diário do Caçador <small class="mut" style="font-size:13px;font-weight:400">' + ks.length + ' dia' + (ks.length === 1 ? '' : 's') + '</small></h3>' +
       (ks.length ? ks.map(k => { const d = S().days[k]; return '<div class="card" style="margin:10px 0 0;padding:12px" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><b class="grow" style="font-size:13px">' + (k === P.today() ? 'Hoje · ' : '') + fdate(k) + '</b><span class="mut" style="font-size:11px">' + (d.noteAt ? hm(d.noteAt) : '') + ' ›</span></div>' +
+        readyLine(d) +
         (d.tags && d.tags.length ? '<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">' + d.tags.map(t => '<span class="chip" style="padding:3px 9px;font-size:11px">' + esc(t) + '</span>').join('') + '</div>' : '') +
         (d.note ? '<div style="font-size:13px;margin-top:6px;white-space:pre-wrap">' + esc(d.note) + '</div>' : '') + '</div>'; }).join('')
-        : '<div class="empty" style="margin-top:12px">Nenhum registro ainda. Escreva como foi o dia e toque em Salvar registro.</div>') +
+        : '<div class="empty" style="margin-top:12px">Nenhum registro ainda. Faça o check-in, escreva como foi o dia e toque em Salvar registro.</div>') +
       '<button class="btn ghost w" style="margin-top:14px" onclick="A.close()">Fechar</button>');
   }
   function cardio() {
@@ -442,7 +445,7 @@
       '<div style="margin-top:8px">' + m.items.map(i => '<div class="q ' + (i.ok ? 'ok' : '') + '"><div class="ck">' + (i.ok ? '✓' : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + esc(i.info) + '</em></div>').join('') + '</div>' +
       ss.map(s => '<div class="sec">' + esc(s.name) + ' <small>' + Math.round((s.end - s.start) / 60000) + ' min</small></div>' + s.ex.map(e => { const l = e.log.filter(x => x.done && !x.warm); return l.length ? '<div class="xpl"><span>' + esc(e.name) + '</span><span class="hud" style="font-size:12px">' + l.map(x => fmt(x.w) + '×' + x.r).join(' · ') + '</span></div>' : ''; }).join('')).join('') +
       (d.weight || d.waist || d.steps ? '<div class="sec">Corpo</div><div class="mut" style="font-size:13px">' + [d.weight && fmt(d.weight) + ' kg', d.waist && 'cintura ' + fmt(d.waist) + ' cm', d.steps && d.steps + ' passos'].filter(Boolean).join(' · ') + '</div>' : '') +
-      (d.note || (d.tags && d.tags.length) ? '<div class="sec">Diário</div><div style="font-size:13px">' + esc((d.tags || []).join(' ')) + '<br>' + esc(d.note || '').replace(/\n/g, '<br>') + '</div>' : '') +
+      (hasEntry(d) ? '<div class="sec">Diário</div>' + readyLine(d) + '<div style="font-size:13px;margin-top:6px">' + esc((d.tags || []).join(' ')) + (d.tags && d.tags.length && d.note ? '<br>' : '') + esc(d.note || '').replace(/\n/g, '<br>') + '</div>' : '') +
       (xp.length ? '<div class="sec">XP do dia</div>' + (sets ? '<div class="xpl"><span>' + sets + ' séries feitas</span><span class="ac hud">+' + sets * 10 + '</span></div>' : '') + xp.filter(x => x.txt).map(x => '<div class="xpl"><span>' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '') +
       '<button class="btn ghost w" style="margin-top:14px" onclick="A.editDay(\'' + k + '\')">Editar registros deste dia</button>');
   }
