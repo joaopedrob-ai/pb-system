@@ -21,8 +21,38 @@
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     drop: '<path class="d" d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
-    cam: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'
+    cam: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
+    swords: '<path class="d" d="M14.5 4H20v5.5l-8 8-5.5-5.5z"/><path d="M14.5 4H20v5.5L10 19.5 4.5 14zM4 4h5.5l2.5 2.5M20 20l-3.5-3.5M4.5 19.5 8 16M13 13l2.5 2.5"/>',
+    run: '<path d="M14 5.5a1.8 1.8 0 1 0 0-.01M9 21l3-6 3 2.5V21M6 12.5l3-3.5 4 1 2.5 3 3 .5M12 15l-2-5"/>',
+    dumbbell: '<path class="d" d="M3 9h3v6H3zM18 9h3v6h-3z"/><path d="M3 9h3v6H3zM18 9h3v6h-3zM6 7.5h2.5v9H6zM15.5 7.5H18v9h-2.5zM8.5 12h7"/>',
+    gem: '<path class="d" d="M7 4h10l4 5-9 11L3 9z"/><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/>',
+    checkc: '<path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12.5l2.8 2.8L16.5 9.5"/>',
+    moon: '<path class="d" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    dragon: '<path class="d" d="M3 19c4-1 6-4 7-8 1.5 2.5 3.5 4 6 4-1-3 0-7 5-10-4 0-7.5 1.5-9.5 4.5C9.5 7.5 6.5 6 3 6c2 4 2 9 0 13z"/><path d="M3 19c4-1 6-4 7-8 1.5 2.5 3.5 4 6 4-1-3 0-7 5-10-4 0-7.5 1.5-9.5 4.5C9.5 7.5 6.5 6 3 6c2 4 2 9 0 13z"/>',
+    shield: '<path class="d" d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
+    wing: '<path class="d" d="M21 5C14 5 7 8 4 15c3-1.5 5-1.5 7 0-1 1.5-1.5 3-1.5 4.5C15 17 19 12 21 5z"/><path d="M21 5C14 5 7 8 4 15c3-1.5 5-1.5 7 0-1 1.5-1.5 3-1.5 4.5C15 17 19 12 21 5zM4 15l-1 4"/>',
+    target: '<path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12 11.5v1"/>',
+    arm: '<path class="d" d="M5 19c0-5 1.5-9 4-13l3 1.5-1.5 4c3-1.5 7-1 9 2.5 0 3-2.5 5-6 5z"/><path d="M5 19c0-5 1.5-9 4-13l3 1.5-1.5 4c3-1.5 7-1 9 2.5 0 3-2.5 5-6 5zM5 19h8.5"/>',
+    leg: '<path class="d" d="M9 3h5l-.5 8 1 7.5H19V21h-8l-.5-9.5z"/><path d="M9 3h5l-.5 8 1 7.5H19V21h-8l-.5-9.5z"/>',
+    core: '<path class="d" d="M6 4h12v16H6z"/><path d="M6 4h12v16H6zM12 4v16M6 9.5h12M6 14.5h12"/>',
+    foot: '<path class="d" d="M8 3h5v9l6 4.5V20H8z"/><path d="M8 3h5v9l6 4.5V20H8zM8 16h4"/>',
+    mountain: '<path class="d" d="M3 20 9.5 8l3.5 6 2.5-3.5L21 20z"/><path d="M3 20 9.5 8l3.5 6 2.5-3.5L21 20z"/>',
+    tag: '<path class="d" d="M3 12V4h8l10 10-8 8z"/><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/>',
+    gift: '<path class="d" d="M4 11h16v10H4z"/><path d="M3 7h18v4H3zM4 11v10h16V11M12 7v14M12 7S10.5 3 8 3.5 7.5 7 12 7zM12 7s1.5-4 4-3.5S16.5 7 12 7z"/>',
+    scroll: '<path class="d" d="M7 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V3z"/><path d="M7 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h12v1a3 3 0 0 0 3 3M7 3a2 2 0 0 0-2 2v12M10 8h5M10 12h5"/>',
+    cloud: '<path class="d" d="M7 19a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10.5 4.3 4.3 0 0 1 17.5 19z"/><path d="M7 19a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10.5 4.3 4.3 0 0 1 17.5 19z"/>',
+    watch: '<path class="d" d="M7 7h10v10H7z"/><path d="M7 7h10v10H7zM9 7l.5-4h5l.5 4M9 17l.5 4h5l.5-4M12 10v2.5l1.5 1"/>',
+    chart: '<path class="d" d="M6 13h3v7H6zM11 9h3v11h-3zM16 5h3v15h-3z"/><path d="M6 13h3v7H6zM11 9h3v11h-3zM16 5h3v15h-3zM3 20h18"/>',
+    alarm: '<path class="d" d="M12 5a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M12 5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 9v4l2.5 1.5M3.5 5.5 6 3M20.5 5.5 18 3"/>',
+    disk: '<path class="d" d="M8 4h8v5H8z"/><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7.5 20v-6h9v6"/>',
+    scale: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0zM12 4h.01"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    user: '<path class="d" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20a7.5 7.5 0 0 1 15 0"/>'
   };
+  // emoji (dados de medalhas/fases) → ícone vetorial
+  const EMO = { '⚔️': 'swords', '🔥': 'flame', '🏆': 'trophy', '🏃': 'run', '🏋️': 'dumbbell', '💎': 'gem', '✅': 'checkc', '💧': 'drop', '😴': 'moon', '🐲': 'dragon', '🐉': 'dragon',
+    '🦾': 'arm', '💪': 'arm', '🛡️': 'shield', '🪽': 'wing', '🎯': 'target', '🦵': 'leg', '🍑': 'leg', '🧱': 'core', '🦶': 'foot', '⛰️': 'mountain', '⚖️': 'scale', '📈': 'trend' };
+  const icE = (e, cls) => EMO[e] ? ic(EMO[e], cls) : esc(e);
   const ic = (n, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
   let lastC = null;
 
@@ -557,23 +587,23 @@
     return '<div class="scr"><div class="row"><div class="h1 grow">PB</div><span class="hud mut" style="font-size:12px">DRAGÃO SOMBRA · ' + stage.toUpperCase() + '</span></div>' +
       '<div class="pbhero"><div class="art"></div><div class="ov2"><div class="row"><div class="grow"><div class="hud ac" style="font-size:12px">' + c.rank.label.toUpperCase() + '</div><div class="h1" style="font-size:44px">NÍVEL ' + c.level + '</div></div><div class="center"><div class="big">' + c.total + '</div><div class="mut" style="font-size:10px">XP TOTAL</div></div></div>' +
       '<div class="bar"><i style="width:' + Math.round(c.into / c.need * 100) + '%"></i></div><div class="mut hud" style="font-size:11px;margin-top:4px">' + c.into + ' / ' + c.need + ' XP para o nível ' + (c.level + 1) + '</div></div></div>' +
-      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="A.chat()">💬 Conversar</button><button class="chip" onclick="A.titles()">🏷️ ' + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">🎁 Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">📜 Exame</button>' : '') + '</div>' +
+      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="A.chat()">' + ic('spark') + 'Conversar</button><button class="chip" onclick="A.titles()">' + ic('tag') + esc(titleName(c)) + '</button><button class="chip" onclick="A.auras()"><i class="adot" style="background:' + auraColor() + '"></i>Aura</button><button class="chip" onclick="A.chests()">' + ic('gift') + 'Baús' + (Y.pendingChests().length ? ' <b class="gold">' + Y.pendingChests().length + '</b>' : '') + '</button>' + (c.examAvail || activeExam(c) ? '<button class="chip" onclick="A.exam(\'' + (c.examAvail || activeExam(c).L) + '\')">' + ic('scroll') + 'Exame</button>' : '') + '</div>' +
       medalGrid(c, false, 'Medalhas') + medalGrid(c, true, 'Medalhas de força') +
       '<div class="sec">Atributos</div><div class="card" style="margin-top:0">' + Object.keys(a).map(x => '<div class="attr" onclick="A.toastInfo(\'' + L[x] + ': ' + H[x] + '\')"><b>' + x + '</b><div class="bar"><i style="width:' + a[x] + '%"></i></div><span class="hud" style="text-align:right">' + a[x] + '</span></div>').join('') + '</div>' +
-      '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(st.vol)) + ' kg</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
+      '<div class="sec">Estatísticas</div><div class="bubs" style="grid-template-columns:1fr 1fr 1fr"><div class="bub">Treinos<b>' + st.sessions + '</b></div><div class="bub">Séries<b>' + st.sets + '</b></div><div class="bub">Volume<b>' + fmtK(Math.round(st.vol)) + ' kg</b></div><div class="bub">Sequência<b>' + P.streak() + '</b></div><div class="bub">Recordes<b>' + c.prs.length + '</b></div><div class="bub">Poções<b>' + P.potionsLeft() + '/2</b></div></div>' +
       '<div class="sec">Histórico de XP</div><div class="card" style="margin-top:0">' + (hist.length ? hist.map(x => '<div class="xpl"><span><span class="mut" style="font-size:11px">' + fdate(x.k) + '</span> ' + esc(x.txt) + '</span><span class="hud ' + (x.xp >= 0 ? 'ac' : 'bad') + '">' + (x.xp >= 0 ? '+' : '') + x.xp + '</span></div>').join('') : '<div class="empty">Sem XP ainda. Comece a caçada.</div>') + '</div>' +
       '<div class="sec">Sistema</div><div class="card" style="margin-top:0;padding:4px 14px">' +
-      '<button class="menu-i" onclick="A.account()"><span>☁️</span><span>Conta e sincronização</span><span>' + (CL.user ? '<b class="ok">ON</b>' : 'off') + '</span></button>' +
-      '<button class="menu-i" onclick="A.shortcut()"><span>⌚</span><span>Atalho do iPhone (band)</span><span>›</span></button>' +
-      '<button class="menu-i" onclick="A.report()"><span>📊</span><span>Relatório semanal</span><span>›</span></button>' +
-      '<button class="menu-i" onclick="A.deload()"><span>🌙</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
-      '<button class="menu-i" onclick="A.season()"><span>🏆</span><span>Temporada e passe</span><span>' + (Z.current() ? 'T' + Z.current() + ' · ' + Z.tierOf(Z.current()) + '/30' : 'em breve') + '</span></button>' +
-      '<button class="menu-i" onclick="A.phase()"><span>' + F.PHASES[F.ensure().cur].icon + '</span><span>Fase atual · ' + esc(F.label()) + '</span><span>' + F.PHASES[F.ensure().cur].short + '</span></button>' +
-      '<button class="menu-i" onclick="A.settings()"><span>🎯</span><span>Perfil e metas</span><span>›</span></button>' +
-      '<button class="menu-i" onclick="A.loads()"><span>🏋️</span><span>Cargas iniciais</span><span>›</span></button>' +
-      '<button class="menu-i" onclick="A.reminders()"><span>⏰</span><span>Lembretes</span><span>' + S().reminders.length + '</span></button>' +
-      '<button class="menu-i" onclick="A.rules()"><span>📜</span><span>Regras do Sistema</span><span>›</span></button>' +
-      '<button class="menu-i" onclick="A.backup()"><span>💾</span><span>Backup e exportação</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.account()"><span>' + ic('cloud') + '</span><span>Conta e sincronização</span><span>' + (CL.user ? '<b class="ok">ON</b>' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.shortcut()"><span>' + ic('watch') + '</span><span>Atalho do iPhone (band)</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.report()"><span>' + ic('chart') + '</span><span>Relatório semanal</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.deload()"><span>' + ic('moon') + '</span><span>Semana de deload</span><span>' + (dl ? 'ATIVA' : 'off') + '</span></button>' +
+      '<button class="menu-i" onclick="A.season()"><span>' + ic('trophy') + '</span><span>Temporada e passe</span><span>' + (Z.current() ? 'T' + Z.current() + ' · ' + Z.tierOf(Z.current()) + '/30' : 'em breve') + '</span></button>' +
+      '<button class="menu-i" onclick="A.phase()"><span>' + icE(F.PHASES[F.ensure().cur].icon) + '</span><span>Fase atual · ' + esc(F.label()) + '</span><span>' + F.PHASES[F.ensure().cur].short + '</span></button>' +
+      '<button class="menu-i" onclick="A.settings()"><span>' + ic('user') + '</span><span>Perfil e metas</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.loads()"><span>' + ic('dumbbell') + '</span><span>Cargas iniciais</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.reminders()"><span>' + ic('alarm') + '</span><span>Lembretes</span><span>' + S().reminders.length + '</span></button>' +
+      '<button class="menu-i" onclick="A.rules()"><span>' + ic('scroll') + '</span><span>Regras do Sistema</span><span>›</span></button>' +
+      '<button class="menu-i" onclick="A.backup()"><span>' + ic('disk') + '</span><span>Backup e exportação</span><span>›</span></button>' +
       '</div><p class="mut center" style="font-size:11px;margin-top:16px">PB SYSTEM v2 · dados salvos neste aparelho' + (ws ? '' : '') + '</p></div>';
   }
   function deload() {
@@ -815,11 +845,11 @@
     }
     return head + '<div class="medals">' + ms.map(medalBtn(lift)).join('') + '</div>';
   }
-  const medalBtn = lift => m => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + m.i + ')"><span>' + m.icon + '</span><small>' + (lift ? esc(D.EX[m.ex].name.split(' ').slice(0, 2).join(' ')) : m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>';
+  const medalBtn = lift => m => '<button class="medal' + (m.tier < 0 ? ' off' : '') + '" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '" onclick="A.medal(' + m.i + ')"><span>' + icE(m.icon) + '</span><small>' + (lift ? esc(D.EX[m.ex].name.split(' ').slice(0, 2).join(' ')) : m.tier >= 0 ? Y.TIERS[m.tier] : '—') + '</small></button>';
   function liftMedals() { sheet('<h3>Medalhas de força</h3><p class="mut" style="font-size:12px;margin-top:4px">Uma por exercício, pelo 1RM estimado. Toque para ver as metas.</p>' + medalGrid(lastC || P.compute(), true, 'Todas', true)); }
   function medal(i) {
     const m = lastC.medals[i];
-    sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + m.icon + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +
+    sheet('<div class="center"><div class="medal big" style="--mc:' + (m.tier >= 0 ? Y.TCOL[m.tier] : 'var(--line)') + '"><span>' + icE(m.icon) + '</span></div><h3 style="margin-top:10px">' + esc(m.name) + '</h3><div class="hud ' + (m.tier >= 0 ? 'gold' : 'mut') + '">' + (m.tier >= 0 ? Y.TIERS[m.tier].toUpperCase() : 'BLOQUEADA') + '</div></div>' +
       '<div class="tipb"><b>PROGRESSO</b>' + fmtK(m.cur) + m.u + (m.next ? ' / ' + fmtK(m.next) + m.u + ' para ' + Y.TIERS[m.tier + 1] : ' — nível máximo!') + '</div>' +
       (m.next ? '<div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100, m.cur / m.next * 100) + '%"></i></div>' : '') +
       m.th.map((t, j) => '<div class="xpl"><span style="color:' + Y.TCOL[j] + '">' + Y.TIERS[j] + ' · ' + fmtK(t) + m.u + '</span><span class="hud ' + (m.dates[j] ? 'ac' : 'mut') + '">' + (m.dates[j] ? '✓ ' + fdate(m.dates[j]) : '+' + (m.xp || Y.TXP)[j] + ' XP') + '</span></div>').join('') +

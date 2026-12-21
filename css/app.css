@@ -268,3 +268,7 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .sw-bar{height:4px;margin:10px 2px 10px}.sw-bar i{background:var(--sc)}
 .card.sw .bossline{margin-top:10px;font-size:12px;border-left:2px solid var(--bad);border-radius:8px;padding:6px 8px;background:var(--bg);cursor:pointer}
 .card.sw .bossline b{font-family:Chakra;font-size:11px;letter-spacing:.5px;color:#ff8aa0}
+.chip .ic{width:15px;height:15px}
+.medal span{display:flex;line-height:0}.medal .ic{width:22px;height:22px;color:var(--mc)}.medal.off .ic{color:var(--mut)}
+.medals.sm .medal .ic{width:17px;height:17px}.medal.big .ic{width:46px;height:46px;stroke-width:1.5}
+.menu-i>span:first-child{display:flex;color:var(--mut)}.menu-i .ic{width:20px;height:20px}
