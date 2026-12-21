@@ -47,12 +47,70 @@
     disk: '<path class="d" d="M8 4h8v5H8z"/><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7.5 20v-6h9v6"/>',
     scale: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0zM12 4h.01"/>',
     trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
-    user: '<path class="d" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20a7.5 7.5 0 0 1 15 0"/>'
+    user: '<path class="d" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    timer: '<path class="d" d="M12 6a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z"/><path d="M12 6a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM10 2.5h4M12 2.5V6M12 10v3.5l2 1.5M18.5 6.5 20 5"/>',
+    steak: '<path class="d" d="M14 4c4 0 6.5 3 6.5 6.5S17 20 10 20c-4 0-6.5-2-6.5-5 0-4 4.5-4.5 5.5-7S11 4 14 4z"/><path d="M14 4c4 0 6.5 3 6.5 6.5S17 20 10 20c-4 0-6.5-2-6.5-5 0-4 4.5-4.5 5.5-7S11 4 14 4zM14.5 9.5a2 2 0 1 0 0 .01"/>',
+    ruler: '<path class="d" d="M3 16 16 3l5 5L8 21z"/><path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',
+    book: '<path class="d" d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/>',
+    books: '<path class="d" d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.5l3.8-1 3 15.5-3.8 1zM4 8h4M10 8h4"/>',
+    pencil: '<path class="d" d="M15 4.5l4.5 4.5L9 19.5H4.5V15z"/><path d="M15 4.5l4.5 4.5L9 19.5H4.5V15zM12.5 7l4.5 4.5"/>',
+    pill: '<path class="d" d="M4.5 13.5l9-9a4.2 4.2 0 0 1 6 6l-4.5 4.5L9 9z"/><path d="M4.5 13.5l9-9a4.2 4.2 0 0 1 6 6l-9 9a4.2 4.2 0 0 1-6-6zM9 9l6 6"/>',
+    syringe: '<path class="d" d="M14 5l5 5-8.5 8.5-5-5z"/><path d="M14 5l5 5-8.5 8.5-5-5zM17 3l4 4M19 5l-2 2M5.5 13.5 3 21l7.5-2.5M10 9l1.5 1.5M8 11l1.5 1.5"/>',
+    xc: '<path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9 9l6 6M15 9l-6 6"/>',
+    lock: '<path class="d" d="M5 11h14v10H5z"/><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+    box: '<path d="M5 5h14v14H5z"/>',
+    folder: '<path class="d" d="M3 6h6l2 2h10v11H3z"/><path d="M3 6h6l2 2h10v11H3z"/>',
+    plate: '<path class="d" d="M12.5 6a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z"/><path d="M12.5 6a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM3 4v5a2 2 0 0 0 2 2v9M5 4v5M21.5 4v16M21.5 4c-1.5 1-2 3-2 5s.5 3 2 3"/>',
+    bag: '<path class="d" d="M5 9h14v11H5z"/><path d="M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v11H5zM9 6V4h6v2M5 13h14M10 13v2h4v-2"/>',
+    spiral: '<path d="M12 12.5a1 1 0 1 1 1-1 2.5 2.5 0 0 1-2.5 2.5A3.5 3.5 0 0 1 7 10.5 5 5 0 0 1 12 5.5a6.5 6.5 0 0 1 6.5 6.5 8 8 0 0 1-8 8 9 9 0 0 1-7-3.5"/>',
+    frame: '<path class="d" d="M6 6h12v12H6z"/><path d="M3 3h18v18H3zM6 6h12v12H6zM6 15l3.5-3.5 3 3 2-2L18 16"/>',
+    crown: '<path class="d" d="M3 7l4.5 4L12 5l4.5 6L21 7l-2 11H5z"/><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-2 11H5zM5 21h14"/>',
+    sun: '<path class="d" d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/><path d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+    star: '<path class="d" d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>',
+    eye: '<path class="d" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
+    diamond: '<path class="d" d="M12 3l8 9-8 9-8-9z"/><path d="M12 3l8 9-8 9-8-9z"/>',
+    sword: '<path class="d" d="M20 4v4l-9 9-4-4 9-9z"/><path d="M20 4v4l-9 9-4-4 9-9zM5.5 11.5l7 7M8 16l-4 4M3 18.5 5.5 21"/>',
+    gear: '<path class="d" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/><path d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM10.5 3h3l.5 2.5 2 1 2.3-1.3 2.1 2.1-1.3 2.3.9 2 2.5.5v3l-2.5.5-.9 2 1.3 2.3-2.1 2.1-2.3-1.3-2 .9-.5 2.5h-3l-.5-2.5-2-.9-2.3 1.3-2.1-2.1 1.3-2.3-.9-2L3 13.5v-3l2.5-.5.9-2-1.3-2.3 2.1-2.1 2.3 1.3 2-1z"/>',
+    nut: '<path class="d" d="M7.5 4h9l4.5 8-4.5 8h-9L3 12z"/><path d="M7.5 4h9l4.5 8-4.5 8h-9L3 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
+    chain: '<path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1-1"/>',
+    axe: '<path class="d" d="M14 3c3 0 6 3 6 7l-5 1-3-3z"/><path d="M14 3c3 0 6 3 6 7l-5 1-3-3 2-5zM13.5 9.5 4 19l1 1 9.5-9.5"/>',
+    hammer: '<path class="d" d="M9 3h9l2 4h-11z"/><path d="M9 3h9l2 4h-11zM9 3 6 5l3 2M13 7v14"/>',
+    wrench: '<path class="d" d="M20.5 7.5a5 5 0 0 1-6.8 4.7L6.5 19.5a2.1 2.1 0 0 1-3-3l7.3-7.2a5 5 0 0 1 6.7-6.3L14 6.5 17.5 10z"/><path d="M20.5 7.5a5 5 0 0 1-6.8 4.7L6.5 19.5a2.1 2.1 0 0 1-3-3l7.3-7.2a5 5 0 0 1 6.7-6.3L14 6.5 17.5 10z"/>',
+    rock: '<path class="d" d="M4 18l2-7 5-5 6 2 3 6-2 4z"/><path d="M4 18l2-7 5-5 6 2 3 6-2 4zM11 6l1 5 6-3M12 11l-6 0"/>',
+    statue: '<path class="d" d="M8 21V9a4 4 0 0 1 8 0v12z"/><path d="M8 21V9a4 4 0 0 1 8 0v12zM6 21h12M10 11h1M13 11h1M11 15h2"/>',
+    volcano: '<path class="d" d="M3 20l6-9h6l6 9z"/><path d="M3 20l6-9h6l6 9zM10 11l1 2 1-1 1 1 1-2M12 8V3M9 5l1.5 2M15 5l-1.5 2"/>',
+    burst: '<path class="d" d="M12 3l2 5 5-2-2 5 4 2-4 2 2 5-5-2-2 5-2-5-5 2 2-5-4-2 4-2-2-5 5 2z"/><path d="M12 3l2 5 5-2-2 5 4 2-4 2 2 5-5-2-2 5-2-5-5 2 2-5-4-2 4-2-2-5 5 2z"/>',
+    chili: '<path class="d" d="M15 8c3 2 3 7-1 10s-9 3-11 2c5-1 7-4 8-8s2-5 4-4z"/><path d="M15 8c3 2 3 7-1 10s-9 3-11 2c5-1 7-4 8-8s2-5 4-4zM15 8c0-2 1-4 3-5"/>',
+    comet: '<path class="d" d="M15 9a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/><path d="M15 9a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM11.5 10.5 3 3M11 13.5 5 10M14 10 11 4"/>',
+    orb: '<path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/>',
+    hole: '<path class="d" d="M12 9c5 0 9 2 9 4.5S17 18 12 18s-9-2-9-4.5S7 9 12 9z"/><path d="M12 9c5 0 9 2 9 4.5S17 18 12 18s-9-2-9-4.5S7 9 12 9zM7 13.5c1-1 3-1.5 5-1.5s4 .5 5 1.5"/>',
+    bat: '<path class="d" d="M12 9l1.5-2 .5 3c2-1.5 5-2 8-1-2 1-3 3-3 6-1.5-1.5-3.5-1.5-5 1l-2-1-2 1c-1.5-2.5-3.5-2.5-5-1 0-3-1-5-3-6 3-1 6-.5 8 1l.5-3z"/><path d="M12 9l1.5-2 .5 3c2-1.5 5-2 8-1-2 1-3 3-3 6-1.5-1.5-3.5-1.5-5 1l-2-1-2 1c-1.5-2.5-3.5-2.5-5-1 0-3-1-5-3-6 3-1 6-.5 8 1l.5-3z"/>',
+    crystal: '<path class="d" d="M12 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/><path d="M12 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM7 17l-1.5 4h13L17 17M9 8.5a3.5 3.5 0 0 1 3-2"/>',
+    skull: '<path class="d" d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3z"/><path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3zM9 10.5a1.5 1.5 0 1 0 0 .01M15 10.5a1.5 1.5 0 1 0 0 .01M10 21v-3M14 21v-3"/>',
+    candle: '<path class="d" d="M8 10h8v11H8z"/><path d="M8 10h8v11H8zM12 10V8M12 2.5c1.5 1.5 2 2.5 2 3.5a2 2 0 0 1-4 0c0-1 .5-2 2-3.5z"/>',
+    planet: '<path class="d" d="M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/><path d="M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM6.5 9.5C3 10.5 1.5 12 2.5 13.5c1.5 2 8 1 13-1.5S22.5 7 21.5 6c-.5-.7-2-.7-4 0"/>',
+    paw: '<path class="d" d="M12 12c3 0 5.5 3.5 5.5 6 0 2-1.5 2.5-3 2.5S13 20 12 20s-1 .5-2.5.5-3-.5-3-2.5c0-2.5 2.5-6 5.5-6z"/><path d="M12 12c3 0 5.5 3.5 5.5 6 0 2-1.5 2.5-3 2.5S13 20 12 20s-1 .5-2.5.5-3-.5-3-2.5c0-2.5 2.5-6 5.5-6zM9 4a1.8 2.3 0 1 0 0 4.6A1.8 2.3 0 1 0 9 4zM15 4a1.8 2.3 0 1 0 0 4.6A1.8 2.3 0 1 0 15 4zM4.5 9a1.7 2 0 1 0 0 4 1.7 2 0 1 0 0-4zM19.5 9a1.7 2 0 1 0 0 4 1.7 2 0 1 0 0-4z"/>',
+    coin: '<path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 6.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/>',
+    castle: '<path class="d" d="M4 9h16v12H4z"/><path d="M4 21V5h3v2h2.5V5h5v2H17V5h3v16zM10 21v-4a2 2 0 0 1 4 0v4M4 11h16"/>',
+    medal: '<path class="d" d="M12 11a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/><path d="M12 11a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM8 12 5 3h4l3 7 3-7h4l-3 9"/>',
+    snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M4 10.5l3.5-.9-1-3.5M20 13.5l-3.5.9 1 3.5M6.5 17.9l1-3.5-3.5-.9M17.5 6.1l-1 3.5 3.5.9"/>',
+    cube: '<path class="d" d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+    fang: '<path class="d" d="M4 4l4 3h8l4-3-1 8-7 9-7-9z"/><path d="M4 4l4 3h8l4-3-1 8-7 9-7-9zM9 11h.01M15 11h.01M10.5 15h3l-1.5 2z"/>',
+    leaf: '<path class="d" d="M5 19C5 10 10 4 20 4c0 10-6 15-15 15z"/><path d="M5 19C5 10 10 4 20 4c0 10-6 15-15 15zM5 19l8-8M4 20l1-1"/>',
+    clover: '<path class="d" d="M12 11.5C10 8 6 8 6 10.5s4 3 6 1zM12 11.5c2-3.5 6-3.5 6-1s-4 3-6 1zM12 11.5c-3.5 2-3.5 6-1 6s1-4 1-6zM12 11.5c3.5-2 3.5-6 1-6s-1 4-1 6z"/><path d="M12 11.5C10 8 6 8 6 10.5s4 3 6 1c2-3.5 6-3.5 6-1s-4 3-6 1zM12 11.5c-1-3.5-3-6-1-6.5s2 2.5 1 6.5zM12 11.5c-1 3.5-1 6 0 6s1-2.5 0-6zM12 17.5c0 1.5.5 2.5 2 3.5"/>',
+    claw: '<path d="M5 20c0-6 2-11 6-15M10 20c0-5 2-9 6-12M15 20c0-4 2-7 5-9"/>',
+    serpent: '<path d="M4 19c3 0 3-4 6-4s3 4 6 4 3-4 3-7-2-5-4.5-5S10 9 10 11M14 7h.01M18 5l2-1"/>',
+    spider: '<path class="d" d="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 9V3M9 11 4 7l-1-3M9 13l-5 1-2 3M15 11l5-4 1-3M15 13l5 1 2 3M10 15l-3 4M14 15l3 4"/>',
+    alert: '<path class="d" d="M12 3.5l9.5 16.5h-19z"/><path d="M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.5h.01"/>',
+    pizza: '<path class="d" d="M3 5c6-2.5 12-2.5 18 0L12 21z"/><path d="M3 5c6-2.5 12-2.5 18 0L12 21zM4.5 8.5c5-1.8 10-1.8 15 0M10 11h.01M14 13h.01M12 16h.01"/>',
+    chat: '<path class="d" d="M4 5h16v11H9l-5 4z"/><path d="M4 5h16v11H9l-5 4z"/>'
   };
   // emoji (dados de medalhas/fases) → ícone vetorial
-  const EMO = { '⚔️': 'swords', '🔥': 'flame', '🏆': 'trophy', '🏃': 'run', '🏋️': 'dumbbell', '💎': 'gem', '✅': 'checkc', '💧': 'drop', '😴': 'moon', '🐲': 'dragon', '🐉': 'dragon',
-    '🦾': 'arm', '💪': 'arm', '🛡️': 'shield', '🪽': 'wing', '🎯': 'target', '🦵': 'leg', '🍑': 'leg', '🧱': 'core', '🦶': 'foot', '⛰️': 'mountain', '⚖️': 'scale', '📈': 'trend' };
-  const icE = (e, cls) => EMO[e] ? ic(EMO[e], cls) : esc(e);
+  const EMO = {'⚔': 'swords', '🔥': 'flame', '🏆': 'trophy', '🏃': 'run', '🏋': 'dumbbell', '💎': 'gem', '✅': 'checkc', '💧': 'drop', '😴': 'moon', '🐲': 'dragon', '🐉': 'dragon', '🦾': 'arm', '💪': 'arm', '🛡': 'shield', '🪽': 'wing', '🎯': 'target', '🦵': 'leg', '🍑': 'leg', '🧱': 'core', '🦶': 'foot', '⛰': 'mountain', '⚖': 'scale', '📈': 'trend', '🎁': 'gift', '⏱': 'timer', '🥩': 'steak', '📏': 'ruler', '📖': 'book', '📚': 'books', '⚡': 'bolt', '📝': 'pencil', '🧪': 'flask', '🎒': 'bag', '📊': 'chart', '🔒': 'lock', '⬜': 'box', '🌀': 'spiral', '🏷': 'tag', '💾': 'disk', '📂': 'folder', '✨': 'spark', '💊': 'pill', '💉': 'syringe', '❌': 'xc', '☁': 'cloud', '⌚': 'watch', '🍽': 'plate', '📷': 'cam', '💬': 'chat', '🌙': 'moon', '⏰': 'alarm', '📜': 'scroll', '🖼': 'frame', '👑': 'crown', '🌅': 'sun', '🔹': 'diamond', '🗡': 'sword', '👁': 'eye', '💠': 'gem', '⚙': 'gear', '🔩': 'nut', '⛓': 'chain', '🪓': 'axe', '🔨': 'hammer', '🛠': 'wrench', '🪨': 'rock', '🗿': 'statue', '🩸': 'drop', '🌋': 'volcano', '💢': 'burst', '🌶': 'chili', '☄': 'comet', '🌑': 'orb', '🕳': 'hole', '🦇': 'bat', '🔮': 'crystal', '🌌': 'spiral', '💀': 'skull', '🕯': 'candle', '🪐': 'planet', '🦁': 'paw', '⭐': 'star', '🪙': 'coin', '🏰': 'castle', '🎖': 'medal', '☀': 'sun', '❄': 'snow', '🧊': 'cube', '🌨': 'cloud', '🐺': 'fang', '🏔': 'mountain', '🌬': 'wind', '🦅': 'wing', '☠': 'skull', '🌿': 'leaf', '🍀': 'clover', '🐊': 'claw', '🐍': 'serpent', '🕷': 'spider', '🦎': 'claw', '🦣': 'mountain', '⚠': 'alert', '🍕': 'pizza', '😤': 'burst' };
+  const icE = (e, cls) => { const k = String(e || '').replace(/\uFE0F/g, ''); return EMO[k] ? ic(EMO[k], cls) : esc(e); };
+  // rótulo com emoji no início (ex.: tags do diário, guardadas pelo texto): ícone + resto do texto
+  const emoLabel = t => { const m = String(t).match(/^(\S+)\s+(.*)$/); const k = m && m[1].replace(/\uFE0F/g, ''); return m && EMO[k] ? ic(EMO[k]) + ' ' + esc(m[2]) : esc(t); };
   const ic = (n, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
   let lastC = null;
 
@@ -109,13 +167,13 @@
   }
   function passToast(nt) {
     const top = nt[nt.length - 1];
-    setTimeout(() => toast('Marco ' + top.t + ' do passe alcançado' + (nt.length > 1 ? ' (+' + (nt.length - 1) + ' antes)' : '') + ': ' + top.icon + ' ' + esc(top.name), 'gold', '[PASSE]'), 450);
+    setTimeout(() => toast('Marco ' + top.t + ' do passe alcançado' + (nt.length > 1 ? ' (+' + (nt.length - 1) + ' antes)' : '') + ': ' + icE(top.icon) + ' ' + esc(top.name), 'gold', '[PASSE]'), 450);
   }
   function levelUp(c) {
     const o = document.createElement('div');
     o.className = 'lvup';
     o.innerHTML = '<div class="hud ac" style="font-size:13px">[SISTEMA] VOCÊ SUBIU DE NÍVEL</div><div class="art"></div><h1>NÍVEL ' + c.level + '</h1>' +
-      '<div class="hud" style="margin-top:6px">' + c.rank.label + '</div><p class="mut" style="margin:14px 30px 22px;font-size:13px">O PB sente seu poder crescendo.<br>🎁 Um baú foi liberado na aba PB.</p>' +
+      '<div class="hud" style="margin-top:6px">' + c.rank.label + '</div><p class="mut" style="margin:14px 30px 22px;font-size:13px">O PB sente seu poder crescendo.<br>' + ic('gift') + ' Um baú foi liberado na aba PB.</p>' +
       '<button class="btn" style="padding:12px 36px">Continuar</button>';
     o.querySelector('button').onclick = () => o.remove();
     document.body.appendChild(o);
@@ -188,7 +246,7 @@
     const pct = Math.round(c.into / c.need * 100);
     const done = w && P.sessionsOn(k).some(P.sessComplete);
     return '<div class="scr">' +
-      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + (Z.emblem() ? ' ' + Z.emblem() : '') + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
+      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + (Z.emblem() ? ' ' + icE(Z.emblem()) : '') + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
       '<button class="ibtn" onclick="A.bell()" aria-label="Lembretes">' + ic('bell') + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
       sysMsg(k) + phaseBanner() +
       (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
@@ -200,7 +258,7 @@
       seasonWeek(c, k) +
       (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
       examBanner(c) +
-      (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
+      (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>' + ic('gift') + ' ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
       '<div class="sec">Missão diária <small>' + m.done + '/' + m.total + ' · +50 XP</small></div><div class="card" style="margin-top:0">' + missionList(m) +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(m.pct * 100) + '%"></i></div></div>' +
       sideCard(c) +
@@ -246,8 +304,8 @@
       head = '<div class="sw-h" onclick="A.season()" style="--sc:' + th.c + '"><div class="grow"><div class="hud sw-k">TEMPORADA ' + n + ' · SEMANA ' + Math.min(wk, 8) + '/8</div><b class="sw-n">' + esc(th.name) + '</b></div>' +
         '<div class="sw-t"><b>' + p.tier + '</b><small>/30</small></div>' + streak + '</div>' +
         '<div class="bar sw-bar" style="--sc:' + th.c + '"><i style="width:' + Math.round(p.into / p.need * 100) + '%"></i></div>';
-      extra = b.open ? '<div class="bossline" onclick="A.season()">' + b.icon + ' <b>BOSS: ' + esc(b.name) + '</b> · ' + esc(b.exName) + (b.target ? ' · alvo ' + fmt(b.target) + ' kg (1RM est.)' : '') + ' ›</div>'
-        : b.win && k <= b.to ? '<div class="bossline">' + b.icon + ' <b>BOSS DERROTADO</b> · +' + Z.BOSS_XP + ' XP</div>' : '';
+      extra = b.open ? '<div class="bossline" onclick="A.season()">' + icE(b.icon) + ' <b>BOSS: ' + esc(b.name) + '</b> · ' + esc(b.exName) + (b.target ? ' · alvo ' + fmt(b.target) + ' kg (1RM est.)' : '') + ' ›</div>'
+        : b.win && k <= b.to ? '<div class="bossline">' + icE(b.icon) + ' <b>BOSS DERROTADO</b> · +' + Z.BOSS_XP + ' XP</div>' : '';
     }
     return '<div class="card sw">' + head + '<div class="week">' + week + '</div>' + extra + '</div>';
   }
@@ -318,7 +376,7 @@
         '<div class="u"><input inputmode="decimal" value="' + esc(fmt(num(l.w))) + '" placeholder="' + (pc ? '0' : '—') + '" onchange="A.setv(' + i + ',' + j + ',\'w\',this.value)"></div>' +
         '<div class="u"><input inputmode="numeric" value="' + esc(l.r) + '" placeholder="' + esc(l.ph || '') + '" onchange="A.setv(' + i + ',' + j + ',\'r\',this.value)"></div>' +
         '<button class="go" onclick="A.check(' + i + ',' + j + ')">✓</button></div>'; }).join('') +
-      '<div class="row" style="margin-top:8px;gap:6px"><button class="chip" onclick="A.addSet(' + i + ')">+ série</button>' + (e.log.length > 1 ? '<button class="chip" onclick="A.delSet(' + i + ')">− série</button>' : '') + '<span class="grow"></span><button class="chip" onclick="A.timer(' + e.rest + ')">⏱ ' + e.rest + 's</button></div></div>';
+      '<div class="row" style="margin-top:8px;gap:6px"><button class="chip" onclick="A.addSet(' + i + ')">+ série</button>' + (e.log.length > 1 ? '<button class="chip" onclick="A.delSet(' + i + ')">− série</button>' : '') + '<span class="grow"></span><button class="chip" onclick="A.timer(' + e.rest + ')">' + ic('timer') + ' ' + e.rest + 's</button></div></div>';
   }
   function setv(i, j, f, v) { const l = S().active.ex[i].log[j]; l[f] = f === 'r' ? (parseInt(v) || '') : (num(v) == null ? '' : num(v)); P.save(); }
   function check(i, j) {
@@ -426,39 +484,39 @@
     return '<div class="scr"><div class="h1">Registros</div>' +
       '<div class="datebar" style="margin-top:10px"><button onclick="A.logDay(-1)">‹</button><b>' + (k === t ? 'Hoje · ' : '') + fdate(k) + '</b><button onclick="A.logDay(1)"' + (k >= t ? ' disabled style="opacity:.3"' : '') + '>›</button></div>' +
       // água
-      '<div class="card"><div class="row"><span style="font-size:22px">💧</span><div class="grow"><div class="mut" style="font-size:12px">Água</div><div class="big">' + fmt(w / 1000) + '<small class="mut" style="font-size:18px"> / ' + fmt(st.water / 1000) + ' L</small></div></div></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('drop') + '</span><div class="grow"><div class="mut" style="font-size:12px">Água</div><div class="big">' + fmt(w / 1000) + '<small class="mut" style="font-size:18px"> / ' + fmt(st.water / 1000) + ' L</small></div></div></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, w / st.water * 100) + '%"></i></div>' +
       '<div class="qbtns"><button class="qbtn p" onclick="A.add(\'water\',250)">+250</button><button class="qbtn p" onclick="A.add(\'water\',500)">+500</button><button class="qbtn p" onclick="A.add(\'water\',750)">+750</button><button class="qbtn" onclick="A.add(\'water\',-250)">−250</button></div></div>' +
       // proteína
-      '<div class="card"><div class="row"><span style="font-size:22px">🥩</span><div class="grow"><div class="mut" style="font-size:12px">Proteína</div><div class="big">' + pr + '<small class="mut" style="font-size:18px"> / ' + st.protein + ' g</small></div></div></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('steak') + '</span><div class="grow"><div class="mut" style="font-size:12px">Proteína</div><div class="big">' + pr + '<small class="mut" style="font-size:18px"> / ' + st.protein + ' g</small></div></div></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, pr / st.protein * 100) + '%"></i></div>' +
       '<div class="qbtns"><button class="qbtn p" onclick="A.add(\'protein\',10)">+10</button><button class="qbtn p" onclick="A.add(\'protein\',25)">+25</button><button class="qbtn p" onclick="A.add(\'protein\',40)">+40</button><button class="qbtn" onclick="A.add(\'protein\',-10)">−10</button></div>' +
       '</div>' + mealsCard(k) +
       // cardio
-      '<div class="card"><div class="row"><span style="font-size:22px">🏃</span><div class="grow"><div class="mut" style="font-size:12px">Cardio</div><div class="big">' + cm + '<small class="mut" style="font-size:18px"> / ' + (P.penaltyFor(k) ? P.penaltyFor(k).need : (P.workoutFor(k) ? st.cardio : 0)) + ' min</small></div></div><button class="btn" onclick="A.cardio()">+ Cardio</button></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('run') + '</span><div class="grow"><div class="mut" style="font-size:12px">Cardio</div><div class="big">' + cm + '<small class="mut" style="font-size:18px"> / ' + (P.penaltyFor(k) ? P.penaltyFor(k).need : (P.workoutFor(k) ? st.cardio : 0)) + ' min</small></div></div><button class="btn" onclick="A.cardio()">+ Cardio</button></div>' +
       (d.cardio && d.cardio.length ? d.cardio.map((c, i) => '<div class="list-i"><span class="grow">' + esc(c.type) + '</span><b>' + c.min + ' min</b><button class="x" onclick="A.delCardio(' + i + ')">✕</button></div>').join('') : '') + '</div>' +
       // sono
-      '<div class="card"><div class="row"><span style="font-size:22px">😴</span><div class="grow"><div class="mut" style="font-size:12px">Sono (noite anterior)</div></div></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('moon') + '</span><div class="grow"><div class="mut" style="font-size:12px">Sono (noite anterior)</div></div></div>' +
       (() => { const h = d.sleep && +d.sleep.h > 0 ? +d.sleep.h : null, t = h != null ? Math.round(h * 60) : null, hh = t != null ? Math.floor(t / 60) : '', mm = t != null ? t % 60 : '';
         return '<div class="row" style="margin-top:6px"><div class="grow"><label class="lb">Horas</label><input class="in" id="sl_h" inputmode="numeric" value="' + hh + '" placeholder="7" onchange="A.sleepHM()"></div>' +
           '<div class="grow"><label class="lb">Minutos</label><input class="in" id="sl_m" inputmode="numeric" value="' + mm + '" placeholder="30" onchange="A.sleepHM()"></div></div>'; })() +
       '<label class="lb">Qualidade</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (d.sleep && +d.sleep.q === q ? ' on' : '') + '" style="padding:9px 0;flex:1;justify-content:center" onclick="A.sleep(\'q\',' + q + ')">' + q + '</button>').join('') + '</div></div>' +
       // corpo
-      '<div class="card"><div class="row"><span style="font-size:22px">⚖️</span><div class="grow"><div class="mut" style="font-size:12px">Corpo</div></div><button class="chip" onclick="A.measures()">📏 Medidas</button></div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('scale') + '</span><div class="grow"><div class="mut" style="font-size:12px">Corpo</div></div><button class="chip" onclick="A.measures()">' + ic('ruler') + ' Medidas</button></div>' +
       '<div class="row"><div class="grow"><label class="lb">Peso (kg)</label><input class="in" inputmode="decimal" value="' + fmt(d.weight) + '" placeholder="' + fmt(lastVal('weight') || S().profile.weight) + '" onchange="A.val(\'weight\',this.value)"></div>' +
       '<div class="grow"><label class="lb">Cintura (cm) · semanal</label><input class="in" inputmode="decimal" value="' + fmt(d.waist) + '" placeholder="' + fmt(lastVal('waist')) + '" onchange="A.val(\'waist\',this.value)"></div></div>' +
       '<div class="row"><div class="grow"><label class="lb">Passos</label><input class="in" inputmode="numeric" value="' + (d.steps || '') + '" placeholder="' + st.steps + '" onchange="A.val(\'steps\',this.value)"></div><div class="grow"></div></div></div>' +
       // diário
-      '<div class="card"><div class="row"><span style="font-size:22px">📖</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div><button class="chip" onclick="A.diary()">📚 Ver diário</button></div>' +
-      '<div class="row" style="margin-top:10px"><b class="grow" style="font-size:13px">⚡ Check-in de prontidão</b>' + (r.e ? '<b class="hud ' + (readyScore(r) >= 60 ? 'ok' : 'bad') + '">' + readyScore(r) + '%</b>' : '') + '</div>' +
+      '<div class="card"><div class="row"><span style="font-size:22px">' + ic('book') + '</span><div class="grow"><div class="mut" style="font-size:12px">Diário do Caçador</div></div><button class="chip" onclick="A.diary()">' + ic('books') + ' Ver diário</button></div>' +
+      '<div class="row" style="margin-top:10px"><b class="grow" style="font-size:13px">' + ic('bolt') + ' Check-in de prontidão</b>' + (r.e ? '<b class="hud ' + (readyScore(r) >= 60 ? 'ok' : 'bad') + '">' + readyScore(r) + '%</b>' : '') + '</div>' +
       [['e', 'Energia'], ['m', 'Disposição'], ['s', 'Dor muscular (5 = nenhuma)']].map(([f, lb]) => '<label class="lb">' + lb + '</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (+r[f] === q ? ' on' : '') + '" style="padding:8px 0;flex:1;justify-content:center" onclick="A.ready(\'' + f + '\',' + q + ')">' + q + '</button>').join('') + '</div>').join('') +
       (r.e && readyScore(r) < 50 ? '<div class="sys red"><b>[SISTEMA]</b>Prontidão baixa. Treine, mas pode fazer RIR 2–3 hoje.</div>' : '') +
-      '<b style="display:block;font-size:13px;margin-top:16px">📝 Como foi o dia</b>' +
-      '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + esc(tg) + '</button>').join('') + '</div>' +
+      '<b style="display:block;font-size:13px;margin-top:16px">' + ic('pencil') + ' Como foi o dia</b>' +
+      '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + emoLabel(tg) + '</button>').join('') + '</div>' +
       '<textarea class="in" id="dnote" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" oninput="A.noteDraft(this.value)">' + esc(d.note || '') + '</textarea>' +
       '<div class="mut" id="dstat" style="font-size:12px;margin-top:8px;text-align:right">' + (d.noteAt ? '✓ Salvo automaticamente às ' + hm(d.noteAt) : 'Salva sozinho enquanto você preenche') + '</div></div>' +
       // poção
-      (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">🧪</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
+      (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">' + ic('flask') + '</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
       (d.potion ? '<div class="sys"><b>[POÇÃO]</b>Poção usada neste dia. <u onclick="A.unpotion()">desfazer</u></div>' : '') +
       '</div>';
   }
@@ -489,10 +547,10 @@
     toast('Registro do dia salvo no diário.', '', '[DIÁRIO]');
   }
   const hasEntry = d => !!((d.note || '').trim() || (d.tags && d.tags.length) || (d.ready && d.ready.e));
-  const readyLine = d => { const r = d.ready; if (!r || !r.e) return ''; const sc = readyScore(r); return '<div style="font-size:12px;margin-top:6px">⚡ Prontidão <b class="hud ' + (sc >= 60 ? 'ok' : 'bad') + '">' + sc + '%</b> <span class="mut">· energia ' + (r.e || '—') + ' · disposição ' + (r.m || '—') + ' · dor ' + (r.s || '—') + '</span></div>'; };
+  const readyLine = d => { const r = d.ready; if (!r || !r.e) return ''; const sc = readyScore(r); return '<div style="font-size:12px;margin-top:6px">' + ic('bolt') + ' Prontidão <b class="hud ' + (sc >= 60 ? 'ok' : 'bad') + '">' + sc + '%</b> <span class="mut">· energia ' + (r.e || '—') + ' · disposição ' + (r.m || '—') + ' · dor ' + (r.s || '—') + '</span></div>'; };
   function diary() {
     const ks = Object.keys(S().days).filter(k => hasEntry(S().days[k])).sort().reverse();
-    sheet('<h3>📚 Diário do Caçador <small class="mut" style="font-size:13px;font-weight:400">' + ks.length + ' dia' + (ks.length === 1 ? '' : 's') + '</small></h3>' +
+    sheet('<h3>' + ic('books') + ' Diário do Caçador <small class="mut" style="font-size:13px;font-weight:400">' + ks.length + ' dia' + (ks.length === 1 ? '' : 's') + '</small></h3>' +
       (ks.length ? ks.map(k => { const d = S().days[k]; return '<div class="card" style="margin:10px 0 0;padding:12px" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><b class="grow" style="font-size:13px">' + (k === P.today() ? 'Hoje · ' : '') + fdate(k) + '</b><span class="mut" style="font-size:11px">' + (d.noteAt ? hm(d.noteAt) : '') + ' ›</span></div>' +
         readyLine(d) +
         (d.tags && d.tags.length ? '<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">' + d.tags.map(t => '<span class="chip" style="padding:3px 9px;font-size:11px">' + esc(t) + '</span>').join('') + '</div>' : '') +
@@ -621,7 +679,7 @@
       : b.lost ? '<div class="sys red" style="margin-top:10px"><b>[O BOSS ESCAPOU]</b>A janela fechou em ' + fdate(b.to) + '. Na próxima temporada tem outro.</div>'
       : b.open ? '<div class="sys gold" style="margin-top:10px"><b>[JANELA ABERTA]</b>Até ' + fdate(b.to) + '. Faça no treino que tem ' + esc(b.exName) + ': qualquer série válida que bata o alvo derrota o Boss.</div>'
       : '<p class="mut" style="font-size:12px;margin-top:8px">Aparece na semana 8 (' + fdate(b.from) + ') e fica até ' + fdate(b.to) + '. Use a semana de deload para chegar descansado. O alvo acompanha a sua evolução (seu recorde + 3%, mín. +2,5 kg) e trava quando a janela abre.</p>';
-    return '<div class="card boss"><div class="row" style="align-items:center"><div style="font-size:40px">' + b.icon + '</div><div class="grow"><div class="hud" style="font-size:11px;color:var(--bad)">BOSS DA TEMPORADA</div><b style="font-size:17px">' + esc(b.name) + '</b><div class="mut" style="font-size:12px">' + esc(b.exName) + '</div></div></div>' +
+    return '<div class="card boss"><div class="row" style="align-items:center"><div style="font-size:40px">' + icE(b.icon) + '</div><div class="grow"><div class="hud" style="font-size:11px;color:var(--bad)">BOSS DA TEMPORADA</div><b style="font-size:17px">' + esc(b.name) + '</b><div class="mut" style="font-size:12px">' + esc(b.exName) + '</div></div></div>' +
       (b.target ? '<div class="row" style="margin-top:10px;font-size:12px"><span class="grow mut">HP do Boss</span><span class="hud">' + (b.win ? 0 : b.hp) + '%</span></div><div class="bar hp"><i style="width:' + (b.win ? 0 : b.hp) + '%"></i></div>' +
         '<div class="xpl"><span>Alvo (1RM estimado)</span><span class="hud">' + fmt(b.target) + ' kg</span></div><div class="xpl"><span>' + (b.upcoming ? 'Seu recorde até agora' : 'Seu recorde quando a janela abriu') + '</span><span class="hud">' + fmt(b.base) + ' kg</span></div>' +
         (b.best ? '<div class="xpl"><span>Melhor tentativa</span><span class="hud">' + fmt(b.best) + ' kg</span></div>' : '') +
@@ -636,24 +694,24 @@
         '<div class="tipb"><b>COMO FUNCIONA</b>Semanas 1–7: treino normal com progressão de carga. Semana 8: deload automático e o Boss da Temporada, um teste de força num exercício principal. Todo XP que você ganha na temporada avança o passe: são 30 marcos (' + Z.TIER_XP + ' XP cada), com auras, molduras, títulos, emblemas, poções e bônus de XP exclusivos.</div>' + tierGrid(1, 0));
     }
     const th = Z.theme(n), c = lastC || P.compute(), p = Z.pass(n, c), cur = n === Z.current(), wk = cur ? Math.min(Z.weekOf(n, P.today()), 8) : 8, b = Z.bossOf(n);
-    let dots = ''; for (let i = 1; i <= 8; i++) dots += '<i class="' + (i < wk ? 'd' : i === wk ? 'n' : '') + '">' + (i === 8 ? '🐲' : i) + '</i>';
+    let dots = ''; for (let i = 1; i <= 8; i++) dots += '<i class="' + (i < wk ? 'd' : i === wk ? 'n' : '') + '">' + (i === 8 ? ic('dragon') : i) + '</i>';
     sheet('<div class="seashead" style="--sc:' + th.c + ';--sc2:' + th.c2 + '"><div class="hud" style="font-size:11px;opacity:.85">' + (cur ? 'SEMANA ' + wk + ' DE 8 · ATÉ ' + fdate(Z.endOf(n)).toUpperCase() : 'ENCERRADA') + '</div><div class="h1" style="font-size:28px">' + esc(Z.seasonName(n)) + '</div><div class="wkdots">' + dots + '</div></div>' +
       '<div class="sec">Passe da temporada <small>' + fmtK(p.xp) + ' XP na temporada</small></div><div class="card" style="margin-top:0"><div class="row" style="align-items:flex-end"><div class="grow"><div class="big">Marco ' + p.tier + '<small class="mut" style="font-size:15px"> / 30</small></div></div><span class="mut hud" style="font-size:11px">' + (p.tier >= 30 ? 'COMPLETO' : fmtK(p.into) + ' / ' + p.need + ' XP') + '</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.round(p.into / p.need * 100) + '%;background:' + th.c + '"></i></div>' + tierGrid(n, p.tier) + '</div>' +
       '<div class="sec">Boss</div>' + bossCard(b) +
-      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.collection()">🎒 Coleção</button><button class="btn ghost grow" onclick="A.seasonReport(' + n + ')">📊 Relatório</button></div>' +
-      (Z.current() > 1 ? '<div class="sec">Temporadas</div><div class="card" style="margin-top:0;padding:4px 14px">' + Array.from({ length: Z.current() }, (_, i) => Z.current() - i).map(m => '<button class="menu-i" onclick="A.season(' + m + ')"><span>' + (Z.bossOf(m).win ? Z.bossOf(m).icon : '🏆') + '</span><span>' + esc(Z.seasonName(m)) + '</span><span>' + Z.tierOf(m) + '/30</span></button>').join('') + '</div>' : ''));
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.collection()">' + ic('bag') + ' Coleção</button><button class="btn ghost grow" onclick="A.seasonReport(' + n + ')">' + ic('chart') + ' Relatório</button></div>' +
+      (Z.current() > 1 ? '<div class="sec">Temporadas</div><div class="card" style="margin-top:0;padding:4px 14px">' + Array.from({ length: Z.current() }, (_, i) => Z.current() - i).map(m => '<button class="menu-i" onclick="A.season(' + m + ')"><span>' + (Z.bossOf(m).win ? icE(Z.bossOf(m).icon) : ic('trophy')) + '</span><span>' + esc(Z.seasonName(m)) + '</span><span>' + Z.tierOf(m) + '/30</span></button>').join('') + '</div>' : ''));
   }
   function tierGrid(n, tier) {
     let g = '<div class="tiers">';
-    for (let t = 1; t <= 30; t++) { const r = Z.reward(n, t); g += '<button class="tier' + (t <= tier ? ' ok' : t === tier + 1 ? ' nx' : '') + '" onclick="A.toastInfo(\'Marco ' + t + ': ' + esc(r.name).replace(/'/g, '') + (t <= tier ? ' ✓' : '') + '\')"><small>' + t + '</small><span>' + (t <= tier || t === tier + 1 ? r.icon : '🔒') + '</span></button>'; }
+    for (let t = 1; t <= 30; t++) { const r = Z.reward(n, t); g += '<button class="tier' + (t <= tier ? ' ok' : t === tier + 1 ? ' nx' : '') + '" onclick="A.toastInfo(\'Marco ' + t + ': ' + esc(r.name).replace(/'/g, '') + (t <= tier ? ' ✓' : '') + '\')"><small>' + t + '</small><span>' + (t <= tier || t === tier + 1 ? icE(r.icon) : ic('lock')) + '</span></button>'; }
     return g + '</div>';
   }
   function collection() {
     const fr = Z.frames(), em = Z.emblems(), z = Z.ensure();
     sheet('<h3>Coleção</h3><p class="mut" style="font-size:12px;margin-top:4px">Itens do passe. Os de temporadas passadas ficam guardados para sempre.</p>' +
-      '<div class="sec">Molduras do avatar</div>' + (fr.length ? '<div class="card" style="margin-top:0;padding:4px 14px"><button class="menu-i" onclick="A.setFrame(\'\')"><span>' + (!z.frame ? '✅' : '⬜') + '</span><span>Sem moldura</span><span></span></button>' + fr.map(f => '<button class="menu-i" onclick="A.setFrame(\'' + f.id + '\')"><span>' + (z.frame === f.id ? '✅' : '<i class="adot" style="background:' + f.c + '"></i>') + '</span><span>' + esc(f.name) + '</span><span class="mut" style="font-size:11px">T' + f.n + '</span></button>').join('') + '</div>' : '<div class="empty">Marcos 5, 15 e 25 do passe.</div>') +
-      '<div class="sec">Emblemas <small>aparece ao lado do seu nome</small></div>' + (em.length ? '<div class="emgrid"><button class="emb' + (!z.emblem ? ' on' : '') + '" onclick="A.setEmblem(\'\')">—</button>' + em.map(e => '<button class="emb' + (z.emblem === e.id ? ' on' : '') + '" onclick="A.setEmblem(\'' + e.id + '\')">' + e.icon + '</button>').join('') + '</div>' : '<div class="empty">8 emblemas por temporada no passe.</div>') +
-      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.auras()">🌀 Auras</button><button class="btn ghost grow" onclick="A.titles()">🏷️ Títulos</button></div>');
+      '<div class="sec">Molduras do avatar</div>' + (fr.length ? '<div class="card" style="margin-top:0;padding:4px 14px"><button class="menu-i" onclick="A.setFrame(\'\')"><span>' + (!z.frame ? ic('checkc') : ic('box')) + '</span><span>Sem moldura</span><span></span></button>' + fr.map(f => '<button class="menu-i" onclick="A.setFrame(\'' + f.id + '\')"><span>' + (z.frame === f.id ? ic('checkc') : '<i class="adot" style="background:' + f.c + '"></i>') + '</span><span>' + esc(f.name) + '</span><span class="mut" style="font-size:11px">T' + f.n + '</span></button>').join('') + '</div>' : '<div class="empty">Marcos 5, 15 e 25 do passe.</div>') +
+      '<div class="sec">Emblemas <small>aparece ao lado do seu nome</small></div>' + (em.length ? '<div class="emgrid"><button class="emb' + (!z.emblem ? ' on' : '') + '" onclick="A.setEmblem(\'\')">—</button>' + em.map(e => '<button class="emb' + (z.emblem === e.id ? ' on' : '') + '" onclick="A.setEmblem(\'' + e.id + '\')">' + icE(e.icon) + '</button>').join('') + '</div>' : '<div class="empty">8 emblemas por temporada no passe.</div>') +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" onclick="A.auras()">' + ic('spiral') + ' Auras</button><button class="btn ghost grow" onclick="A.titles()">' + ic('tag') + ' Títulos</button></div>');
   }
   function seasonReport(n) {
     const r = Z.report(n, lastC || P.compute()), d = (a, b, u) => a != null && b != null ? fmt(a) + ' → ' + fmt(b) + ' ' + u + ' <small class="' + (b - a > 0 ? 'ok' : b - a < 0 ? 'bad' : 'mut') + '">' + (b - a > 0 ? '+' : '') + fmt(b - a) + '</small>' : '—';
@@ -679,13 +737,13 @@
     const gTxt = ph.cur === 'recomp' ? 'Peso estável (±' + fmt(weightNow * 0.005) + ' kg por semana)' : '+' + fmt(weightNow * 0.0025) + ' a +' + fmt(weightNow * 0.005) + ' kg por semana';
     const adjs = Object.keys(ph.adj).sort().reverse().filter(k => !ph.adj[k].base).slice(0, 8);
     sheet('<h3>Gerenciador de fases</h3>' +
-      '<div class="card" style="margin:12px 0 0;background:linear-gradient(135deg,#2a6dff,#0e1d4d)"><div class="hud" style="font-size:11px;opacity:.8">FASE ATUAL · HÁ ' + wk + ' SEMANA' + (wk === 1 ? '' : 'S') + '</div><div class="h1" style="font-size:34px;margin-top:2px">' + cur.icon + ' ' + esc(cur.name.toUpperCase()) + '</div><p style="font-size:13px;opacity:.85;margin-top:4px">' + esc(cur.how) + '</p></div>' +
+      '<div class="card" style="margin:12px 0 0;background:linear-gradient(135deg,#2a6dff,#0e1d4d)"><div class="hud" style="font-size:11px;opacity:.8">FASE ATUAL · HÁ ' + wk + ' SEMANA' + (wk === 1 ? '' : 'S') + '</div><div class="h1" style="font-size:34px;margin-top:2px">' + icE(cur.icon) + ' ' + esc(cur.name.toUpperCase()) + '</div><p style="font-size:13px;opacity:.85;margin-top:4px">' + esc(cur.how) + '</p></div>' +
       (r ? '<div class="sys gold" style="margin-top:12px"><b>[RECOMENDAÇÃO DO PB]</b>' + esc(r.why) + '<div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" onclick="A.phaseSet(\'' + r.to + '\')">Trocar para ' + esc(F.PHASES[r.to].name) + '</button><button class="btn ghost" onclick="A.phaseDismiss(\'' + r.key + '\')">Agora não</button></div></div>' : '') +
       '<div class="sec">Metas desta fase</div><div class="card" style="margin-top:0">' +
-      '<div class="xpl"><span>🔥 Calorias</span><span class="hud">' + fmtK(s.kcal) + ' kcal</span></div>' +
-      '<div class="xpl"><span>🥩 Proteína</span><span class="hud">' + s.protein + ' g</span></div>' +
-      '<div class="xpl"><span>⚖️ Peso</span><span class="hud" style="text-align:right">' + gTxt + '</span></div>' +
-      '<div class="xpl"><span>📏 Cintura</span><span class="hud">' + (ph.cur === 'recomp' ? 'diminuindo' : 'subir no máx. 3 cm') + '</span></div></div>' +
+      '<div class="xpl"><span>' + ic('flame') + ' Calorias</span><span class="hud">' + fmtK(s.kcal) + ' kcal</span></div>' +
+      '<div class="xpl"><span>' + ic('steak') + ' Proteína</span><span class="hud">' + s.protein + ' g</span></div>' +
+      '<div class="xpl"><span>' + ic('scale') + ' Peso</span><span class="hud" style="text-align:right">' + gTxt + '</span></div>' +
+      '<div class="xpl"><span>' + ic('ruler') + ' Cintura</span><span class="hud">' + (ph.cur === 'recomp' ? 'diminuindo' : 'subir no máx. 3 cm') + '</span></div></div>' +
       '<div class="sec">Acompanhamento</div><div class="card" style="margin-top:0">' +
       '<div class="xpl"><span>Peso médio desta semana</span><span class="hud">' + (lw.avg ? fmt(lw.avg) + ' kg <small class="mut">(' + lw.n + ' pesagens)</small>' : '—') + '</span></div>' +
       '<div class="xpl"><span>Variação vs semana passada</span><span class="hud">' + (live.nodata ? '<small class="mut">precisa de 3+ pesagens</small>' : pctTxt(live)) + '</span></div>' +
@@ -693,7 +751,7 @@
       '<p class="mut" style="font-size:12px;margin-top:8px">Pese-se de manhã, em jejum, pelo menos 3× por semana, e meça a cintura 1× por semana (em Registros). Toda segunda o PB compara as médias e ajusta as calorias.</p></div>' +
       '<div class="sec">Ajuste semanal automático</div><div class="card" style="margin-top:0"><div class="row" style="align-items:center"><span class="grow" style="font-size:13px">O PB ajusta a meta de calorias em ±100–150 kcal conforme o resultado da semana.</span><button class="chip' + (ph.auto ? ' on' : '') + '" onclick="A.phaseAuto()">' + (ph.auto ? 'Ligado' : 'Desligado') + '</button></div>' +
       (adjs.length ? adjs.map((k, i) => { const a = ph.adj[k]; return '<div class="xpl"><span><span class="mut" style="font-size:11px">Semana de ' + fdate(k) + '</span><br><span style="font-size:12px">' + esc(a.reason) + (a.pct != null ? ' (' + pctTxt(a) + ')' : '') + '</span></span><span class="hud ' + (a.applied ? (a.delta > 0 ? 'ok' : 'bad') : 'mut') + '" style="text-align:right">' + (a.undone ? 'desfeito' : a.applied ? (a.delta > 0 ? '+' : '') + a.delta + ' kcal' : a.delta ? 'sugerido ' + (a.delta > 0 ? '+' : '') + a.delta : 'manter') + (i === 0 && a.applied ? '<br><button class="chip" style="margin-top:4px;padding:4px 8px;font-size:11px" onclick="A.phaseUndo(\'' + k + '\')">Desfazer</button>' : '') + '</span></div>'; }).join('') : '<p class="mut" style="font-size:12px;margin-top:8px">O primeiro ajuste aparece na segunda-feira, depois de uma semana completa de pesagens.</p>') + '</div>' +
-      (ph.hist.length ? '<div class="sec">Histórico de fases</div><div class="card" style="margin-top:0">' + [...ph.hist].reverse().map(h => '<div class="xpl"><span>' + F.PHASES[h.phase].icon + ' ' + esc(F.PHASES[h.phase].name) + '</span><span class="hud mut">' + fdate(h.from) + ' → ' + fdate(h.to) + '</span></div>').join('') + '</div>' : '') +
+      (ph.hist.length ? '<div class="sec">Histórico de fases</div><div class="card" style="margin-top:0">' + [...ph.hist].reverse().map(h => '<div class="xpl"><span>' + icE(F.PHASES[h.phase].icon) + ' ' + esc(F.PHASES[h.phase].name) + '</span><span class="hud mut">' + fdate(h.from) + ' → ' + fdate(h.to) + '</span></div>').join('') + '</div>' : '') +
       '<button class="btn ghost w" style="margin-top:14px" onclick="A.phaseSet(\'' + other + '\')">Trocar manualmente para ' + esc(F.PHASES[other].name) + '</button>' +
       '<p class="mut center" style="font-size:11px;margin-top:8px">O PB recomenda, mas a decisão de trocar de fase é sempre sua.</p>');
   }
@@ -766,9 +824,9 @@
   }
   function backup() {
     sheet('<h3>Backup e exportação</h3><p class="mut" style="font-size:12px;margin-top:4px">Os dados ficam salvos neste iPhone. Faça backup de vez em quando (a sincronização automática chega na v1.5).</p>' +
-      '<button class="btn w" style="margin-top:12px" onclick="A.exportJSON()">💾 Baixar backup (.json)</button>' +
-      '<button class="btn ghost w" style="margin-top:8px" onclick="A.exportCSV()">📊 Exportar treinos (.csv)</button>' +
-      '<label class="btn ghost w" style="margin-top:8px">📂 Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="A.importJSON(this)"></label>' +
+      '<button class="btn w" style="margin-top:12px" onclick="A.exportJSON()">' + ic('disk') + ' Baixar backup (.json)</button>' +
+      '<button class="btn ghost w" style="margin-top:8px" onclick="A.exportCSV()">' + ic('chart') + ' Exportar treinos (.csv)</button>' +
+      '<label class="btn ghost w" style="margin-top:8px">' + ic('folder') + ' Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="A.importJSON(this)"></label>' +
       '<button class="btn red w" style="margin-top:20px" onclick="A.reset()">Apagar todos os dados</button>');
   }
   function download(name, text, type) {
@@ -858,23 +916,23 @@
   }
   function titles() {
     const ts = Y.titles(lastC);
-    sheet('<h3>Títulos</h3><p class="mut" style="font-size:12px;margin-top:4px">Aparece embaixo do seu nome.</p>' + ts.map(t => '<button class="menu-i" ' + (t.ok ? 'onclick="A.setTitle(\'' + t.id + '\')"' : 'style="opacity:.4"') + '><span>' + (S().title === t.id ? '✅' : t.ok ? '🏷️' : '🔒') + '</span><span>' + esc(t.name) + '<br><small class="mut">' + esc(t.how) + '</small></span><span></span></button>').join(''));
+    sheet('<h3>Títulos</h3><p class="mut" style="font-size:12px;margin-top:4px">Aparece embaixo do seu nome.</p>' + ts.map(t => '<button class="menu-i" ' + (t.ok ? 'onclick="A.setTitle(\'' + t.id + '\')"' : 'style="opacity:.4"') + '><span>' + (S().title === t.id ? ic('checkc') : t.ok ? ic('tag') : ic('lock')) + '</span><span>' + esc(t.name) + '<br><small class="mut">' + esc(t.how) + '</small></span><span></span></button>').join(''));
   }
   function auras() {
     const as = Y.auraList(lastC);
-    sheet('<h3>Auras do PB</h3><p class="mut" style="font-size:12px;margin-top:4px">Liberadas em baús de nível e promoções de rank.</p><div class="auras">' + as.map(a => '<button class="aura' + (a.ok ? '' : ' off') + (S().aura === a.id ? ' on' : '') + '" ' + (a.ok ? 'onclick="A.setAura(\'' + a.id + '\')"' : '') + '><i style="background:' + a.c + ';box-shadow:0 0 16px ' + a.c + '"></i><b>' + esc(a.name) + '</b><small>' + (a.ok ? 'liberada' : '🔒 ' + a.how) + '</small></button>').join('') + '</div><p class="mut center" style="font-size:11px;margin-top:12px">Skins (roupas novas pro PB) chegam numa próxima atualização.</p>');
+    sheet('<h3>Auras do PB</h3><p class="mut" style="font-size:12px;margin-top:4px">Liberadas em baús de nível e promoções de rank.</p><div class="auras">' + as.map(a => '<button class="aura' + (a.ok ? '' : ' off') + (S().aura === a.id ? ' on' : '') + '" ' + (a.ok ? 'onclick="A.setAura(\'' + a.id + '\')"' : '') + '><i style="background:' + a.c + ';box-shadow:0 0 16px ' + a.c + '"></i><b>' + esc(a.name) + '</b><small>' + (a.ok ? 'liberada' : ic('lock') + ' ' + a.how) + '</small></button>').join('') + '</div><p class="mut center" style="font-size:11px;margin-top:12px">Skins (roupas novas pro PB) chegam numa próxima atualização.</p>');
   }
   function chests() {
     const pend = Y.pendingChests(), opened = Object.keys(S().chests).map(Number).sort((a, b) => b - a);
     sheet('<h3>Baús de nível</h3><p class="mut" style="font-size:12px;margin-top:4px">Cada nível novo libera um baú. A cada 5 níveis, um Baú Raro.</p>' +
-      (pend.length ? '<div class="chests">' + pend.map(l => '<button class="chest' + (l % 5 === 0 ? ' rare' : '') + '" onclick="A.openChest(' + l + ')"><span>🎁</span><b>Nível ' + l + '</b><small>' + (l % 5 === 0 ? 'RARO' : 'toque p/ abrir') + '</small></button>').join('') + '</div>' : '<div class="empty">Nenhum baú fechado. Suba de nível para ganhar mais.</div>') +
+      (pend.length ? '<div class="chests">' + pend.map(l => '<button class="chest' + (l % 5 === 0 ? ' rare' : '') + '" onclick="A.openChest(' + l + ')"><span>' + ic('gift') + '</span><b>Nível ' + l + '</b><small>' + (l % 5 === 0 ? 'RARO' : 'toque p/ abrir') + '</small></button>').join('') + '</div>' : '<div class="empty">Nenhum baú fechado. Suba de nível para ganhar mais.</div>') +
       (opened.length ? '<div class="sec">Abertos</div>' + opened.map(l => '<div class="xpl"><span>Nível ' + l + '</span><span class="hud">' + rewardTxt(S().chests[l]) + '</span></div>').join('') : ''));
   }
   const rewardTxt = r => r.type === 'xp' ? '+' + r.n + ' XP' : r.type === 'potion' ? '+' + r.n + ' Poção' + (r.n > 1 ? 'ões' : '') : 'Aura ' + Y.AURAS[r.id].name;
   function openChest(l) {
     const r = Y.openChest(l); if (!r) return;
     commit(true); render();
-    sheet('<div class="center chestopen"><div class="burst">' + (r.type === 'aura' ? '<i style="background:' + Y.AURAS[r.id].c + ';box-shadow:0 0 40px ' + Y.AURAS[r.id].c + '"></i>' : r.type === 'potion' ? '🧪' : '✨') + '</div><div class="hud ac">[BAÚ DO NÍVEL ' + l + ']</div><h3 style="font-size:24px;margin:6px 0">' + rewardTxt(r) + '</h3><p class="mut" style="font-size:13px">' + (r.type === 'aura' ? 'Nova aura liberada! Equipe na aba PB.' : r.type === 'potion' ? 'Guardada no seu inventário de Poções.' : 'XP adicionado ao seu total.') + '</p>' +
+    sheet('<div class="center chestopen"><div class="burst">' + (r.type === 'aura' ? '<i style="background:' + Y.AURAS[r.id].c + ';box-shadow:0 0 40px ' + Y.AURAS[r.id].c + '"></i>' : r.type === 'potion' ? ic('flask') : ic('spark')) + '</div><div class="hud ac">[BAÚ DO NÍVEL ' + l + ']</div><h3 style="font-size:24px;margin:6px 0">' + rewardTxt(r) + '</h3><p class="mut" style="font-size:13px">' + (r.type === 'aura' ? 'Nova aura liberada! Equipe na aba PB.' : r.type === 'potion' ? 'Guardada no seu inventário de Poções.' : 'XP adicionado ao seu total.') + '</p>' +
       '<button class="btn w" style="margin-top:16px" onclick="' + (Y.pendingChests().length ? 'A.chests()' : 'A.close()') + '">' + (Y.pendingChests().length ? 'Próximo baú' : 'Continuar') + '</button></div>');
     audio(); beep();
   }
@@ -900,9 +958,9 @@
       const k = P.addDays(ws, i), w = P.workoutFor(k), st = P.dayStatus(k), m = P.mission(k), ss = P.sessionsOn(k);
       const xp = c.log.filter(x => x.k === k).reduce((a, x) => a + x.xp, 0);
       out += '<div class="card wkday ' + st + '" onclick="A.dayDetail(\'' + k + '\')"><div class="row"><div class="grow"><b>' + fdate(k) + '</b> <span class="mut" style="font-size:12px">' + (w ? D.WORKOUTS[w].name : 'Descanso') + '</span></div>' + (k <= P.today() && k >= S().profile.startDate ? '<span class="hud ' + (xp >= 0 ? 'ac' : 'bad') + '">' + (xp >= 0 ? '+' : '') + xp + ' XP</span>' : '') + '</div>' +
-        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: '⚔️', cardio: '🏃', agua: '💧', proteina: '🥩', creatina: '💊', tt: '💉', sono: '😴' })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + fmtK(Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0))) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
+        (k <= P.today() && k >= S().profile.startDate ? '<div class="mini">' + m.items.map(it => '<span class="' + (it.ok ? 'ok' : '') + '">' + ({ treino: ic('swords'), cardio: ic('run'), agua: ic('drop'), proteina: ic('steak'), creatina: ic('pill'), tt: ic('syringe'), sono: ic('moon') })[it.id] + '</span>').join('') + (ss.length ? '<span class="mut" style="font-size:11px;margin-left:auto">' + fmtK(Math.round(ss.reduce((a, s) => a + Y.sessVol(s), 0))) + ' kg vol.</span>' : '') + '</div>' : '') + '</div>';
     }
-    return out + '<button class="btn ghost w" style="margin-top:12px" onclick="A.report(\'' + ws + '\')">📊 Relatório desta semana</button>';
+    return out + '<button class="btn ghost w" style="margin-top:12px" onclick="A.report(\'' + ws + '\')">' + ic('chart') + ' Relatório desta semana</button>';
   }
 
   // ---------- Agenda: evolução (gráficos) ----------
@@ -950,16 +1008,16 @@
     const msg = { S: 'Semana lendária. O PB está impressionado.', A: 'Semana forte! Pequenos ajustes e você chega no S.', B: 'Boa semana. Dá pra apertar mais no cardio/sono/dieta.', C: 'Semana mediana. Foque em não faltar e bater água e proteína.', D: 'Semana fraca. Bora reagir — uma dungeon de cada vez.', E: 'O Sistema detectou abandono. Volte, Caçador.' }[G];
     sheet('<div class="hud ac">[RELATÓRIO SEMANAL]</div><h3>' + fdate(ws) + ' – ' + fdate(P.addDays(ws, 6)) + '</h3>' +
       '<div class="grade g' + G + '"><b>' + G + '</b><span>' + msg + '</span></div>' +
-      '<div class="xpl"><span>⚔️ Treinos</span><span class="hud">' + a.treinos + '/' + a.prog + cmp(a.treinos, b.treinos) + '</span></div>' +
-      '<div class="xpl"><span>✅ Dungeons completas</span><span class="hud">' + a.completos + '</span></div>' +
-      '<div class="xpl"><span>🏋️ Volume</span><span class="hud">' + fmtK(Math.round(a.vol)) + ' kg' + cmp(Math.round(a.vol), Math.round(b.vol), ' kg') + '</span></div>' +
-      '<div class="xpl"><span>🏆 Recordes</span><span class="hud">' + a.prs.length + '</span></div>' +
-      '<div class="xpl"><span>🏃 Cardio</span><span class="hud">' + a.cardio + ' min' + cmp(a.cardio, b.cardio) + '</span></div>' +
-      '<div class="xpl"><span>😴 Sono médio</span><span class="hud">' + (a.sono ? P.fmtH(a.sono) : '—') + '</span></div>' +
-      '<div class="xpl"><span>💧 Dias com meta de água</span><span class="hud">' + a.agua + '/7</span></div>' +
-      '<div class="xpl"><span>🥩 Dias com meta de proteína</span><span class="hud">' + a.prot + '/7</span></div>' +
-      (a.peso ? '<div class="xpl"><span>⚖️ Peso</span><span class="hud">' + fmt(a.peso) + ' kg' + (b.peso ? cmp(a.peso, b.peso, 'kg') : '') + '</span></div>' : '') +
-      (a.faltas ? '<div class="xpl"><span>❌ Treinos perdidos</span><span class="hud bad">' + a.faltas + '</span></div>' : '') +
+      '<div class="xpl"><span>' + ic('swords') + ' Treinos</span><span class="hud">' + a.treinos + '/' + a.prog + cmp(a.treinos, b.treinos) + '</span></div>' +
+      '<div class="xpl"><span>' + ic('checkc') + ' Dungeons completas</span><span class="hud">' + a.completos + '</span></div>' +
+      '<div class="xpl"><span>' + ic('dumbbell') + ' Volume</span><span class="hud">' + fmtK(Math.round(a.vol)) + ' kg' + cmp(Math.round(a.vol), Math.round(b.vol), ' kg') + '</span></div>' +
+      '<div class="xpl"><span>' + ic('trophy') + ' Recordes</span><span class="hud">' + a.prs.length + '</span></div>' +
+      '<div class="xpl"><span>' + ic('run') + ' Cardio</span><span class="hud">' + a.cardio + ' min' + cmp(a.cardio, b.cardio) + '</span></div>' +
+      '<div class="xpl"><span>' + ic('moon') + ' Sono médio</span><span class="hud">' + (a.sono ? P.fmtH(a.sono) : '—') + '</span></div>' +
+      '<div class="xpl"><span>' + ic('drop') + ' Dias com meta de água</span><span class="hud">' + a.agua + '/7</span></div>' +
+      '<div class="xpl"><span>' + ic('steak') + ' Dias com meta de proteína</span><span class="hud">' + a.prot + '/7</span></div>' +
+      (a.peso ? '<div class="xpl"><span>' + ic('scale') + ' Peso</span><span class="hud">' + fmt(a.peso) + ' kg' + (b.peso ? cmp(a.peso, b.peso, 'kg') : '') + '</span></div>' : '') +
+      (a.faltas ? '<div class="xpl"><span>' + ic('xc') + ' Treinos perdidos</span><span class="hud bad">' + a.faltas + '</span></div>' : '') +
       '<div class="xpl"><span><b>XP da semana</b></span><span class="hud ' + (a.xp >= 0 ? 'ac' : 'bad') + '">' + (a.xp >= 0 ? '+' : '') + a.xp + cmp(a.xp, b.xp) + '</span></div>' +
       (a.prs.length ? '<div class="tipb"><b>RECORDES</b>' + esc([...new Set(a.prs.map(p => p.name))].join(', ')) + '</div>' : '') +
       '<div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, -7) + '\')">‹ Anterior</button>' + (P.addDays(ws, 7) <= P.today() ? '<button class="btn ghost grow" onclick="A.report(\'' + P.addDays(ws, 7) + '\')">Próxima ›</button>' : '') + '</div>');
@@ -984,7 +1042,7 @@
       else if (m.dirty) await CL.push(S());
       else { m.lastSync = Date.now(); localStorage.setItem('pb-sync', JSON.stringify(m)); }
       await pullInbox();
-      if (manual) toast('Sincronizado ☁️');
+      if (manual) toast('Sincronizado ' + ic('cloud'));
     } catch (e) { if (manual || e.status === 401) toast('Sincronização: ' + CL.ptErr(e.message), 'red'); }
     syncing = false;
   }
@@ -1008,11 +1066,11 @@
   function account() {
     if (CL.user) {
       const m = CL.meta;
-      sheet('<h3>☁️ Conta</h3><div class="card"><div class="mut" style="font-size:12px">Conectado como</div><b>' + esc(CL.user.email) + '</b><div class="mut" style="font-size:12px;margin-top:8px">Última sincronização: ' + (m.lastSync ? new Date(m.lastSync).toLocaleString('pt-BR') : '—') + (m.dirty ? ' · <span class="gold">alterações pendentes</span>' : '') + '</div></div>' +
+      sheet('<h3>' + ic('cloud') + ' Conta</h3><div class="card"><div class="mut" style="font-size:12px">Conectado como</div><b>' + esc(CL.user.email) + '</b><div class="mut" style="font-size:12px;margin-top:8px">Última sincronização: ' + (m.lastSync ? new Date(m.lastSync).toLocaleString('pt-BR') : '—') + (m.dirty ? ' · <span class="gold">alterações pendentes</span>' : '') + '</div></div>' +
         '<p class="mut" style="font-size:12px;margin-top:10px">Seus dados sincronizam sozinhos quando você abre o app e alguns segundos depois de cada registro.</p>' +
         '<button class="btn w" style="margin-top:12px" onclick="A.syncNow()">Sincronizar agora</button><button class="btn ghost w" style="margin-top:8px" onclick="A.signOut()">Sair da conta</button>');
     } else {
-      sheet('<h3>☁️ Conta e sincronização</h3><p class="mut" style="font-size:12px;margin-top:4px">Crie sua conta uma vez. Depois disso seus dados ficam salvos na nuvem (e voltam se você trocar de iPhone), e a IA do PB e o Atalho da band passam a funcionar.</p>' +
+      sheet('<h3>' + ic('cloud') + ' Conta e sincronização</h3><p class="mut" style="font-size:12px;margin-top:4px">Crie sua conta uma vez. Depois disso seus dados ficam salvos na nuvem (e voltam se você trocar de iPhone), e a IA do PB e o Atalho da band passam a funcionar.</p>' +
         '<label class="lb">E-mail</label><input class="in" id="au_e" type="email" autocomplete="username" placeholder="voce@email.com">' +
         '<label class="lb">Senha (mín. 8 caracteres)</label><input class="in" id="au_p" type="password" autocomplete="current-password">' +
         '<div id="au_msg" class="mut" style="font-size:12px;margin-top:8px"></div>' +
@@ -1029,7 +1087,7 @@
   function shortcut() {
     if (!CL.user) { toast('Crie sua conta primeiro (Conta e sincronização).', 'red'); return account(); }
     const tk = localStorage.getItem('pb-shortcut-token');
-    sheet('<h3>⌚ Atalho do iPhone</h3><p class="mut" style="font-size:12px;margin-top:4px">O Atalho lê sono, passos e calorias do app Saúde (que recebe os dados do Huawei Health) e manda pro PB SYSTEM. Também serve pra registrar água pela Siri.</p>' +
+    sheet('<h3>' + ic('watch') + ' Atalho do iPhone</h3><p class="mut" style="font-size:12px;margin-top:4px">O Atalho lê sono, passos e calorias do app Saúde (que recebe os dados do Huawei Health) e manda pro PB SYSTEM. Também serve pra registrar água pela Siri.</p>' +
       (tk ? '<label class="lb">Endereço (URL)</label><div class="row"><input class="in" id="sc_url" readonly value="' + CL.ingestUrl + '"><button class="chip" onclick="A.copy(\'sc_url\')">Copiar</button></div>' +
         '<label class="lb">Seu código do Atalho (secreto)</label><div class="row"><input class="in" id="sc_tk" readonly value="' + esc(tk) + '"><button class="chip" onclick="A.copy(\'sc_tk\')">Copiar</button></div>' +
         '<p class="mut" style="font-size:11px;margin-top:8px">Esse código só permite ADICIONAR dados (não lê nada). Se vazar, gere outro.</p>' +
@@ -1066,7 +1124,7 @@
     if (!CL.user) { toast('Pra conversar com o PB, conecte sua conta primeiro.', 'red'); return account(); }
     const ms = S().chat || [];
     sheet('<div class="row"><div class="av sm"></div><div class="grow"><h3>PB</h3><div class="mut" style="font-size:11px">Dragão Sombra · seu companheiro</div></div></div>' +
-      '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(bubble).join('') : '<div class="msg model">E aí, Caçador! 🐉 Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') +
+      '<div class="chatbox" id="chatbox">' + (ms.length ? ms.map(bubble).join('') : '<div class="msg model">E aí, Caçador! ' + ic('dragon') + ' Pergunta qualquer coisa: treino, dieta, como bater a meta da semana… eu vejo seus dados do Sistema pra responder.</div>') +
       (chatBusy ? '<div class="msg model typing" id="typing">PB está pensando…</div>' : '') + '</div>' +
       '<div class="row" style="margin-top:10px"><input class="in" id="chat_in" placeholder="Fale com o PB…" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')A.sendChat()"><button class="btn" id="chat_go" onclick="A.sendChat()"' + (chatBusy ? ' disabled style="opacity:.5"' : '') + '>➤</button></div>');
     const b = $('#chatbox'); b.scrollTop = b.scrollHeight;
@@ -1100,17 +1158,17 @@
   let mealDraft = null;
   function mealsCard(k) {
     const ms = P.meals(k), kc = P.kcal(k);
-    return '<div class="card"><div class="row"><span style="font-size:22px">🍽️</span><div class="grow"><div class="mut" style="font-size:12px">Refeições</div><div class="big">' + kc + '<small class="mut" style="font-size:18px"> / ' + S().settings.kcal + ' kcal</small></div></div><button class="btn" onclick="A.meal()">+ Refeição</button></div>' +
+    return '<div class="card"><div class="row"><span style="font-size:22px">' + ic('plate') + '</span><div class="grow"><div class="mut" style="font-size:12px">Refeições</div><div class="big">' + kc + '<small class="mut" style="font-size:18px"> / ' + S().settings.kcal + ' kcal</small></div></div><button class="btn" onclick="A.meal()">+ Refeição</button></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, kc / S().settings.kcal * 100) + '%"></i></div>' +
       ms.map((m, i) => '<div class="list-i"><span class="grow"><b>' + esc(m.name) + '</b><br><span class="mut" style="font-size:11px">' + (m.time || '') + ' · ' + Math.round(m.kcal) + ' kcal · P ' + Math.round(m.p) + 'g · C ' + Math.round(m.c || 0) + 'g · G ' + Math.round(m.f || 0) + 'g</span></span><button class="x" onclick="A.delMeal(' + i + ')">✕</button></div>').join('') +
-      (P.peekDay(k).kcalBurn ? '<p class="mut" style="font-size:11px;margin-top:6px">⌚ Gasto da band: ' + P.peekDay(k).kcalBurn + ' kcal</p>' : '') + '</div>';
+      (P.peekDay(k).kcalBurn ? '<p class="mut" style="font-size:11px;margin-top:6px">' + ic('watch') + ' Gasto da band: ' + P.peekDay(k).kcalBurn + ' kcal</p>' : '') + '</div>';
   }
   function meal() {
     mealDraft = { img: null, text: '', res: null };
-    sheet('<h3>🍽️ Nova refeição</h3><p class="mut" style="font-size:12px;margin-top:4px">Tire uma foto e/ou descreva. O PB estima calorias e macros com base na tabela TACO (é uma aproximação).</p>' +
-      '<label class="btn ghost w" style="margin-top:12px">📷 Foto da refeição<input type="file" accept="image/*" capture="environment" style="display:none" onchange="A.mealPhoto(this)"></label><img id="ml_prev" class="mealprev" style="display:none">' +
+    sheet('<h3>' + ic('plate') + ' Nova refeição</h3><p class="mut" style="font-size:12px;margin-top:4px">Tire uma foto e/ou descreva. O PB estima calorias e macros com base na tabela TACO (é uma aproximação).</p>' +
+      '<label class="btn ghost w" style="margin-top:12px">' + ic('cam') + ' Foto da refeição<input type="file" accept="image/*" capture="environment" style="display:none" onchange="A.mealPhoto(this)"></label><img id="ml_prev" class="mealprev" style="display:none">' +
       '<label class="lb">Descrição (ajuda muito: quantidades, preparo)</label><textarea class="in" id="ml_txt" rows="3" placeholder="Ex.: 4 colheres de arroz, 1 concha de feijão, 150 g de frango grelhado, salada"></textarea>' +
-      '<div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="ml_go" onclick="A.analyzeMeal()">🐉 Analisar com o PB</button><button class="btn ghost" onclick="A.mealEdit()">Manual</button></div><div id="ml_res"></div>');
+      '<div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="ml_go" onclick="A.analyzeMeal()">' + ic('dragon') + ' Analisar com o PB</button><button class="btn ghost" onclick="A.mealEdit()">Manual</button></div><div id="ml_res"></div>');
   }
   function mealPhoto(inp) {
     const f = inp.files[0]; if (!f) return;
@@ -1129,14 +1187,14 @@
     if (!mealDraft.img && !t) { toast('Mande uma foto ou uma descrição.', 'red'); return; }
     const go = $('#ml_go'); go.disabled = true; go.textContent = 'PB analisando…';
     try { const r = await CL.ai({ mode: 'meal', image: mealDraft.img, text: t }); mealDraft.res = r.result; mealDraft.text = t; mealEdit(r.result); }
-    catch (e) { toast(e.message === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não conseguiu analisar: ' + CL.ptErr(e.message), 'red'); go.disabled = false; go.textContent = '🐉 Analisar com o PB'; }
+    catch (e) { toast(e.message === 'no_key' ? 'A chave do Gemini ainda não foi configurada.' : 'PB não conseguiu analisar: ' + CL.ptErr(e.message), 'red'); go.disabled = false; go.innerHTML = ic('dragon') + ' Analisar com o PB'; }
   }
   function mealEdit(r) {
     const t = r && r.total || {}, items = r && r.itens || [];
     const name = items.length ? items.slice(0, 3).map(i => i.nome).join(', ') + (items.length > 3 ? '…' : '') : ($('#ml_txt') ? $('#ml_txt').value.trim().slice(0, 40) : '');
     const hh = new Date(); const time = String(hh.getHours()).padStart(2, '0') + ':' + String(hh.getMinutes()).padStart(2, '0');
     const f = (id, lb, v) => '<div class="grow"><label class="lb">' + lb + '</label><input class="in" id="' + id + '" inputmode="decimal" value="' + (v == null ? '' : Math.round(v)) + '"></div>';
-    sheet('<h3>🍽️ Confirmar refeição</h3>' +
+    sheet('<h3>' + ic('plate') + ' Confirmar refeição</h3>' +
       (r ? '<div class="pbsay" style="margin-top:10px"><div class="av sm"></div><div><b>PB · confiança ' + esc(r.confianca || '—') + '</b>' + esc(r.comentario || '') + '</div></div>' +
         '<div class="card">' + items.map(i => '<div class="xpl"><span>' + esc(i.nome) + ' <small class="mut">' + Math.round(i.porcao_g || 0) + ' g</small></span><span class="hud" style="font-size:12px">' + Math.round(i.kcal || 0) + ' kcal · P' + Math.round(i.proteina_g || 0) + '</span></div>').join('') + '</div>' : '') +
       '<label class="lb">Nome</label><input class="in" id="ml_name" value="' + esc(name) + '" placeholder="Almoço">' +

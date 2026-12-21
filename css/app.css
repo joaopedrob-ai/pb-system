@@ -257,7 +257,7 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .medal.more{--mc:var(--ac);background:var(--card2);border-style:dashed}.medal.more span{font-family:Chakra;color:var(--ac);font-size:20px!important;line-height:1}
 
 /* v2.1 refactor visual: ícones vetoriais + bloco Temporada/Semana */
-.ic{display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ic .d{fill:currentColor;fill-opacity:.18;stroke:none}
 .card.sw{padding:12px 12px 10px}
 .sw-h{display:flex;align-items:center;gap:10px;cursor:pointer;padding:0 2px}
@@ -272,3 +272,8 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .medal span{display:flex;line-height:0}.medal .ic{width:22px;height:22px;color:var(--mc)}.medal.off .ic{color:var(--mut)}
 .medals.sm .medal .ic{width:17px;height:17px}.medal.big .ic{width:46px;height:46px;stroke-width:1.5}
 .menu-i>span:first-child{display:flex;color:var(--mut)}.menu-i .ic{width:20px;height:20px}
+.btn .ic,.chip .ic{width:16px;height:16px}
+.emb .ic{color:var(--tx)}.tier .ic{width:18px;height:18px}.tier.ok .ic{color:var(--gold)}.tier.nx .ic{color:var(--ac)}
+.chest .ic{color:var(--gold)}.chestopen .burst .ic{color:var(--gold)}
+.mini span{display:inline-flex}.mini .ic{width:15px;height:15px}
+.card .row>span[style*="font-size:22px"]{display:flex;color:var(--mut)}
