@@ -116,7 +116,7 @@
     const done = items.filter(i => i.ok).length;
     return { items, done, total: items.length, pct: done / items.length, full: done === items.length };
   }
-  const fmtH = h => Math.floor(h) + 'h' + pad(Math.round((h % 1) * 60));
+  const fmtH = h => { const t = Math.round(h * 60); return Math.floor(t / 60) + 'h' + pad(t % 60); };
   function potionsUsed(monthKey) { return Object.keys(S.days).filter(k => k.startsWith(monthKey) && S.days[k].potion).length; }
   const potionsLeft = (k = today()) => Math.max(0, 2 - potionsUsed(k.slice(0, 7)));
   function missed(k) { // treino programado não feito (dia passado)

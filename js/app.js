@@ -359,8 +359,10 @@
       (d.cardio && d.cardio.length ? d.cardio.map((c, i) => '<div class="list-i"><span class="grow">' + esc(c.type) + '</span><b>' + c.min + ' min</b><button class="x" onclick="A.delCardio(' + i + ')">✕</button></div>').join('') : '') + '</div>' +
       // sono
       '<div class="card"><div class="row"><span style="font-size:22px">😴</span><div class="grow"><div class="mut" style="font-size:12px">Sono (noite anterior)</div></div></div>' +
-      '<div class="row" style="margin-top:6px"><div class="grow"><label class="lb">Horas</label><input class="in" inputmode="decimal" value="' + (d.sleep ? fmt(d.sleep.h) : '') + '" placeholder="7,5" onchange="A.sleep(\'h\',this.value)"></div>' +
-      '<div class="grow"><label class="lb">Qualidade</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (d.sleep && +d.sleep.q === q ? ' on' : '') + '" style="padding:9px 0;flex:1;justify-content:center" onclick="A.sleep(\'q\',' + q + ')">' + q + '</button>').join('') + '</div></div></div></div>' +
+      (() => { const h = d.sleep && +d.sleep.h > 0 ? +d.sleep.h : null, t = h != null ? Math.round(h * 60) : null, hh = t != null ? Math.floor(t / 60) : '', mm = t != null ? t % 60 : '';
+        return '<div class="row" style="margin-top:6px"><div class="grow"><label class="lb">Horas</label><input class="in" id="sl_h" inputmode="numeric" value="' + hh + '" placeholder="7" onchange="A.sleepHM()"></div>' +
+          '<div class="grow"><label class="lb">Minutos</label><input class="in" id="sl_m" inputmode="numeric" value="' + mm + '" placeholder="30" onchange="A.sleepHM()"></div></div>'; })() +
+      '<label class="lb">Qualidade</label><div class="row" style="gap:4px">' + [1, 2, 3, 4, 5].map(q => '<button class="chip' + (d.sleep && +d.sleep.q === q ? ' on' : '') + '" style="padding:9px 0;flex:1;justify-content:center" onclick="A.sleep(\'q\',' + q + ')">' + q + '</button>').join('') + '</div></div>' +
       // corpo
       '<div class="card"><div class="row"><span style="font-size:22px">⚖️</span><div class="grow"><div class="mut" style="font-size:12px">Corpo</div></div><button class="chip" onclick="A.measures()">📏 Medidas</button></div>' +
       '<div class="row"><div class="grow"><label class="lb">Peso (kg)</label><input class="in" inputmode="decimal" value="' + fmt(d.weight) + '" placeholder="' + fmt(lastVal('weight') || S().profile.weight) + '" onchange="A.val(\'weight\',this.value)"></div>' +
@@ -374,7 +376,7 @@
       '<b style="display:block;font-size:13px;margin-top:16px">📝 Como foi o dia</b>' +
       '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + D.TAGS.map(tg => '<button class="chip' + ((d.tags || []).includes(tg) ? ' on' : '') + '" onclick="A.tag(\'' + esc(tg) + '\')">' + esc(tg) + '</button>').join('') + '</div>' +
       '<textarea class="in" id="dnote" rows="3" style="margin-top:10px" placeholder="Como foi o dia?" oninput="A.noteDraft(this.value)">' + esc(d.note || '') + '</textarea>' +
-      '<div class="row" style="margin-top:10px"><span class="grow mut" id="dstat" style="font-size:12px">' + (d.noteDirty ? 'Não salvo…' : d.noteAt ? 'Salvo às ' + hm(d.noteAt) : '') + '</span><button class="btn" onclick="A.saveNote()">💾 Salvar registro</button></div></div>' +
+      '<div class="mut" id="dstat" style="font-size:12px;margin-top:8px;text-align:right">' + (d.noteAt ? '✓ Salvo automaticamente às ' + hm(d.noteAt) : 'Salva sozinho enquanto você preenche') + '</div></div>' +
       // poção
       (canPotion ? '<div class="card"><div class="row"><span style="font-size:22px">🧪</span><div class="grow"><b>Poção de Recuperação</b><div class="mut" style="font-size:12px">Protege a sequência e evita −300 XP. Restam ' + P.potionsLeft(k) + ' este mês.</div></div>' + (P.potionsLeft(k) ? '<button class="btn" onclick="A.potion()">Usar</button>' : '') + '</div></div>' : '') +
       (d.potion ? '<div class="sys"><b>[POÇÃO]</b>Poção usada neste dia. <u onclick="A.unpotion()">desfazer</u></div>' : '') +
@@ -384,12 +386,20 @@
   function lastVal(f) { const ks = Object.keys(S().days).sort().reverse(); for (const k of ks) if (S().days[k][f]) return S().days[k][f]; return null; }
   function add(f, n) { const d = P.day(ui.logDay); d[f] = Math.max(0, (d[f] || 0) + n); commit(); render(); }
   function val(f, v) { const d = P.day(ui.logDay); const n = num(v); if (n == null) delete d[f]; else d[f] = n; if (f === 'weight' && n && ui.logDay === P.today()) S().profile.weight = n; commit(true); }
+  function sleepHM() { // horas + minutos exatos (guardado em horas decimais, sem arredondar)
+    const h = parseInt($('#sl_h').value, 10), m = parseInt($('#sl_m').value, 10), d = P.day(ui.logDay);
+    if (isNaN(h) && isNaN(m)) { if (d.sleep) delete d.sleep.h; commit(); return; } // sem render: não apaga o campo que ainda está sendo digitado
+    const mi = Math.max(0, Math.min(59, isNaN(m) ? 0 : m));
+    d.sleep = d.sleep || {}; d.sleep.h = Math.max(0, isNaN(h) ? 0 : h) + mi / 60; commit();
+  }
   function sleep(f, v) { const d = P.day(ui.logDay); d.sleep = d.sleep || {}; d.sleep[f] = f === 'h' ? num(v) : v; commit(); render(); }
-  function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; d.noteDirty = true; P.save(); render(); }
-  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); d.noteDirty = true; commit(true); render(); }
+  function ready(f, v) { const d = P.day(ui.logDay); d.ready = d.ready || {}; d.ready[f] = v; stamp(d); commit(true); render(); }
+  function tag(tg) { const d = P.day(ui.logDay); d.tags = d.tags || []; const i = d.tags.indexOf(tg); if (i >= 0) d.tags.splice(i, 1); else d.tags.push(tg); stamp(d); commit(true); render(); }
   const hm = ts => { const x = new Date(ts); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
-  // rascunho: guarda enquanto digita (não perde nada), mas só marca "salvo" no botão
-  function noteDraft(v) { const d = P.day(ui.logDay); d.note = v; d.noteDirty = true; P.save(); const st = $('#dstat'); if (st) st.textContent = 'Não salvo…'; }
+  // diário salva sozinho: cada mudança grava e marca a hora do registro
+  const stamp = d => { delete d.noteDirty; if (hasEntry(d)) d.noteAt = Date.now(); else delete d.noteAt; };
+  let noteT = null;
+  function noteDraft(v) { const d = P.day(ui.logDay); d.note = v; stamp(d); P.save(); const st = $('#dstat'); if (st) st.textContent = d.noteAt ? '✓ Salvo automaticamente às ' + hm(d.noteAt) : 'Salva sozinho enquanto você preenche'; clearTimeout(noteT); noteT = setTimeout(() => commit(true), 1500); }
   function note(v) { P.day(ui.logDay).note = v; P.save(); }
   function saveNote() {
     const el = $('#dnote'), d = P.day(ui.logDay);
@@ -407,7 +417,7 @@
         readyLine(d) +
         (d.tags && d.tags.length ? '<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">' + d.tags.map(t => '<span class="chip" style="padding:3px 9px;font-size:11px">' + esc(t) + '</span>').join('') + '</div>' : '') +
         (d.note ? '<div style="font-size:13px;margin-top:6px;white-space:pre-wrap">' + esc(d.note) + '</div>' : '') + '</div>'; }).join('')
-        : '<div class="empty" style="margin-top:12px">Nenhum registro ainda. Faça o check-in, escreva como foi o dia e toque em Salvar registro.</div>') +
+        : '<div class="empty" style="margin-top:12px">Nenhum registro ainda. Faça o check-in ou escreva como foi o dia: salva sozinho.</div>') +
       '<button class="btn ghost w" style="margin-top:14px" onclick="A.close()">Fechar</button>');
   }
   function cardio() {
@@ -725,7 +735,7 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, liftMedals, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
+    deload, liftMedals, sleepHM, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
     phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
