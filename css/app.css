@@ -277,3 +277,14 @@ label.lb{display:block;font-size:12px;color:var(--mut);margin:10px 2px 5px}
 .chest .ic{color:var(--gold)}.chestopen .burst .ic{color:var(--gold)}
 .mini span{display:inline-flex}.mini .ic{width:15px;height:15px}
 .card .row>span[style*="font-size:22px"]{display:flex;color:var(--mut)}
+/* aba PB: chips numa linha, Sequência com ícone, Sistema recolhível */
+.chipsx{margin:10px -16px 0;padding:0 16px 2px;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chipsx::-webkit-scrollbar{display:none}
+.chipsx .chip{flex:none;white-space:nowrap;padding:7px 9px;gap:4px;font-size:12.5px}
+.chipsx .chip .ic{width:14px;height:14px}
+.chipsx .chip:nth-child(2){flex:0 1 auto;min-width:72px}
+.chipsx .cl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bub .bl{display:flex;align-items:center;gap:4px}.bub .bl .ic{width:13px;height:13px;color:var(--mut)}
+.sectog{width:calc(100% - 4px);text-align:left;color:inherit}
+.sectog small{display:inline-flex;align-items:center;gap:2px}.sectog .chev{width:14px;height:14px;transition:transform .2s}
+.syswrap .syscard{display:none}.syswrap.open .syscard{display:block}.syswrap.open .sectog .chev{transform:rotate(90deg)}
