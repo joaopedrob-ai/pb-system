@@ -9,7 +9,21 @@
   const S = () => P.S;
   const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  const ui = { tab: 'home', logDay: P.today(), calMonth: P.today().slice(0, 7), calView: 'mes' };
+  const ui = { tab: 'home', logDay: P.today(), calMonth: P.today().slice(0, 7), calView: 'mes', nutOpen: false };
+  // ícones vetoriais (traço 1.75, duotone via .d = preenchimento suave na cor do texto)
+  const ICONS = {
+    spark: '<path class="d" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.7 1.6 1.6.7-1.6.7L19 20.6l-.7-1.6-1.6-.7 1.6-.7z"/>',
+    bell: '<path class="d" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+    bolt: '<path class="d" d="M13 2 4 14h7l-1 8 9-12h-7z"/><path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    flame: '<path class="d" d="M12 22c4 0 7-2.7 7-6.6 0-3.8-2.6-6.2-4.3-8.4-.4 2-1.4 3.2-2.7 3.8C12.4 7.5 11 4.6 8.5 2.5 8.6 6 5 8.9 5 13.8 5 18.9 8.3 22 12 22z"/><path d="M12 22c4 0 7-2.7 7-6.6 0-3.8-2.6-6.2-4.3-8.4-.4 2-1.4 3.2-2.7 3.8C12.4 7.5 11 4.6 8.5 2.5 8.6 6 5 8.9 5 13.8 5 18.9 8.3 22 12 22z"/>',
+    flask: '<path class="d" d="M6.2 15h11.6l2 4.2A1.3 1.3 0 0 1 18.6 21H5.4a1.3 1.3 0 0 1-1.2-1.8z"/><path d="M9 3h6M10 3v6l-5.8 10.2A1.3 1.3 0 0 0 5.4 21h13.2a1.3 1.3 0 0 0 1.2-1.8L14 9V3M6.2 15h11.6"/>',
+    trophy: '<path class="d" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3M8.5 21h7M9.5 17h5v4h-5z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    drop: '<path class="d" d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    cam: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'
+  };
+  const ic = (n, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
   let lastC = null;
 
   // ---------- util UI ----------
@@ -100,24 +114,28 @@
     if (a && a.applied && !a.seen) return '<div class="sys" onclick="A.phase()"><b>[FASE · AJUSTE SEMANAL]</b>Meta de calorias ' + (a.delta > 0 ? '+' : '') + a.delta + ' kcal → ' + fmtK(a.kcal) + ' kcal. ' + esc(a.reason) + ' ›</div>';
     return '';
   }
-  function sysMsg(k) {
+  function sysMsg(k) { // só a penalidade fica como faixa; o resto do [SISTEMA] vai em sysChips()
     const pen = P.penaltyFor(k);
     if (pen && !pen.done) return '<div class="sys red"><b>[ZONA DE PENALIDADE]</b>Você faltou ontem. Missão de penalidade: ' + esc(pen.task) + '. Não cumprir = −200 XP.</div>';
+    return '';
+  }
+  // [SISTEMA] compacto: vira chip dentro do card do treino (penalidade continua como faixa vermelha, via sysMsg)
+  function sysChips(k) {
     const w = P.workoutFor(k), m = P.mission(k);
-    let t;
-    if (m.full) t = 'Missão diária concluída. O PB está orgulhoso.';
-    else if (w && !P.trainedOn(k)) t = 'Uma dungeon foi aberta: ' + D.WORKOUTS[w].name + '. Recompensa: até +' + (100 + D.WORKOUTS[w].ex.reduce((a, e) => a + e.sets * 10, 0)) + ' XP.';
-    else if (!w) t = 'Dia de descanso. Recuperação também é treino — hidrate-se e durma bem.';
-    else t = 'Continue. Complete a missão diária para ganhar +50 XP.';
-    if (P.isDeload(k)) t = 'Semana de deload ativa: cargas mais leves, sem perda de XP por queda de desempenho. ' + t;
-    return '<div class="sys"><b>[SISTEMA]</b>' + esc(t) + '</div>';
+    let label, t;
+    if (m.full) { label = '✓ Missão concluída'; t = 'Missão diária concluída. O PB está orgulhoso.'; }
+    else if (w && !P.trainedOn(k)) { const xp = 100 + D.WORKOUTS[w].ex.reduce((a, e) => a + e.sets * 10, 0); label = '+' + xp + ' XP'; t = 'Uma dungeon foi aberta: ' + D.WORKOUTS[w].name + '. Recompensa: até +' + xp + ' XP.'; }
+    else if (!w) { label = 'Recuperação'; t = 'Dia de descanso. Recuperação também é treino — hidrate-se e durma bem.'; }
+    else { label = '+50 XP missão'; t = 'Continue. Complete a missão diária para ganhar +50 XP.'; }
+    const chip = (txt, info) => '<button class="hchip" data-t="' + esc('[SISTEMA] ' + info) + '" onclick="A.toastInfo(this.dataset.t)">' + esc(txt) + '</button>';
+    return chip(label, t) + (P.isDeload(k) ? chip('Deload', 'Semana de deload ativa: cargas mais leves, sem perda de XP por queda de desempenho.') : '');
   }
   // avatar do caçador (foto do usuário; o PB aparece só no balão)
   function meAv() {
     const a = S().profile.avatar, n = (S().profile.name || '?').trim();
     const ini = esc(n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
-    const fc = Z.frameColor(), fst = fc ? 'border:2.5px solid ' + fc + ';box-shadow:0 0 12px ' + fc + '99;' : '';
-    return '<label class="av me' + (a ? '' : ' empty') + '" style="' + fst + (a ? 'background-image:url(' + a + ')' : '') + '">' + (a ? '' : ini + '<i>📷</i>') +
+    const fc = Z.frameColor(), fst = fc ? 'border-color:' + fc + ';' : ''; // moldura da temporada: só a cor da borda fina, sem glow
+    return '<label class="av me' + (a ? '' : ' empty') + '" style="' + fst + (a ? 'background-image:url(' + a + ')' : '') + '">' + (a ? '' : ini + '<i>' + ic('cam') + '</i>') +
       '<input type="file" accept="image/*" hidden onchange="A.setAvatar(this)"></label>';
   }
   function setAvatar(inp) {
@@ -137,39 +155,71 @@
   function vHome() {
     const k = P.today(), c = lastC || P.compute(), w = P.workoutFor(k), m = P.mission(k);
     const rem = dueReminders(k);
+    const pct = Math.round(c.into / c.need * 100);
+    const done = w && P.sessionsOn(k).some(P.sessComplete);
+    return '<div class="scr">' +
+      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + (Z.emblem() ? ' ' + Z.emblem() : '') + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
+      '<button class="ibtn" onclick="A.bell()" aria-label="Lembretes">' + ic('bell') + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
+      sysMsg(k) + phaseBanner() +
+      (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
+      '<div class="hero' + (w ? '' : ' rest') + '"><div class="art"></div><div class="tx">' +
+      '<div class="hchips"><span class="pill">' + (w ? 'Dungeon do dia' : 'Descanso') + '</span>' + sysChips(k) + '</div>' +
+      '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
+      '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn ghost">✓ Concluída</span>' : '<button class="btn" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn ghost" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
+      '<div class="pbsay" onclick="A.chat()"><div class="av sm"></div><span class="grow quote">' + esc(Y.pbLine(c)) + '</span><span class="aichip">' + ic('spark') + 'IA</span></div>' +
+      seasonWeek(c, k) +
+      (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
+      examBanner(c) +
+      (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
+      '<div class="sec">Missão diária <small>' + m.done + '/' + m.total + ' · +50 XP</small></div><div class="card" style="margin-top:0">' + missionList(m) +
+      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(m.pct * 100) + '%"></i></div></div>' +
+      sideCard(c) +
+      '<div class="sec">Status <small onclick="A.go(\'pb\')">ver tudo ›</small></div><div class="card stat" style="margin-top:0">' +
+      '<div class="ring" style="background:conic-gradient(var(--ac) ' + pct + '%,var(--line) 0)"><div>NÍVEL<b>' + c.level + '</b>' + c.rank.letter + (c.rank.div ? ' · ' + c.rank.div : '') + '</div></div>' +
+      '<div class="st2">' +
+      '<div class="sti">' + ic('bolt') + '<div><small>XP</small><b>' + c.into + '/' + c.need + '</b></div></div>' +
+      '<div class="sti">' + ic('flame') + '<div><small>Sequência</small><b>' + P.streak() + '</b></div></div>' +
+      '<div class="sti">' + ic('flask') + '<div><small>Poções</small><b>' + P.potionsLeft() + '</b></div></div>' +
+      '<div class="sti">' + ic('trophy') + '<div><small>Recordes</small><b>' + c.prs.length + '</b></div></div></div></div>' +
+      '</div>';
+  }
+  // missão diária: concluídos a 50%, água + proteína agrupadas numa linha expansível
+  function missionList(m) {
+    const row = (i, sub) => '<div class="q' + (i.ok ? ' ok' : '') + (sub ? ' sub' : '') + '" onclick="A.quest(\'' + i.id + '\')"><div class="ck">' + (i.ok ? ic('check') : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + (i.info === 'toque p/ marcar' ? '' : esc(i.info)) + '</em></div>';
+    const nut = m.items.filter(i => i.id === 'agua' || i.id === 'proteina');
+    let out = '', grouped = false;
+    m.items.forEach(i => {
+      if (nut.length < 2 || nut.indexOf(i) < 0) { out += row(i); return; }
+      if (grouped) return; grouped = true;
+      const n = nut.filter(x => x.ok).length, all = n === nut.length;
+      out += '<div class="q grp' + (all ? ' ok' : '') + (ui.nutOpen ? ' open' : '') + '" onclick="A.nutToggle()"><div class="ck">' + (all ? ic('check') : ic('drop')) + '</div><span class="lbl">Água e proteína</span><em>' + n + '/' + nut.length + ic('chev', 'chev') + '</em></div>' +
+        (ui.nutOpen ? nut.map(x => row(x, true)).join('') : '');
+    });
+    return out;
+  }
+  // Temporada + Semana num bloco só
+  function seasonWeek(c, k) {
     const ws = P.weekStart(k);
     let week = '';
     for (let i = 0; i < 7; i++) {
       const d = P.addDays(ws, i), wk = P.workoutFor(d), st = P.dayStatus(d);
       const cls = (P.trainedOn(d) ? 'done' : st === 'missed' ? 'miss' : st === 'potion' ? 'pot' : '') + (d === k ? ' now' : '');
-      week += '<div class="wd ' + cls + '">' + WD[P.parse(d).getDay()] + '<b>' + (wk ? D.WORKOUTS[wk].name : '—') + '</b>' + (P.trainedOn(d) ? '✓' : st === 'missed' ? '✗' : '&nbsp;') + '</div>';
+      week += '<div class="wd ' + cls + '">' + WD[P.parse(d).getDay()] + '<b>' + (wk ? D.WORKOUTS[wk].name : '—') + '</b><i></i></div>';
     }
-    const pct = Math.round(c.into / c.need * 100);
-    const done = w && P.sessionsOn(k).some(P.sessComplete);
-    return '<div class="scr">' +
-      '<div class="top">' + meAv() + '<div class="hi">' + greet() + ',<b>' + esc(S().profile.name) + (Z.emblem() ? ' ' + Z.emblem() : '') + '</b><span class="ttl">' + esc(titleName(c)) + '</span></div>' +
-      '<button class="ibtn" onclick="A.bell()">🔔' + (rem.length ? '<i class="dot"></i>' : '') + '</button></div>' +
-      sysMsg(k) + phaseBanner() +
-      (rem.length ? '<div class="sys"><b>[LEMBRETE]</b>' + rem.map(r => esc(r.name)).join(' · ') + '</div>' : '') +
-      '<div class="hero' + (w ? '' : ' rest') + '"><div class="art"></div><div class="tx">' +
-      '<span class="pill">' + (w ? '⚔️ Dungeon do dia' : '🌙 Descanso') + '</span>' +
-      '<h2>' + (w ? D.WORKOUTS[w].name : 'REST') + '</h2><p>' + (w ? D.WORKOUTS[w].groups + '<br>' + D.WORKOUTS[w].ex.length + ' exercícios · ~' + estMin(w) + ' min' : 'Recupere-se para a próxima dungeon.') + '</p>' +
-      '<div style="margin-top:12px">' + (w ? (done ? '<span class="btn white">✓ Concluída</span>' : '<button class="btn white" onclick="A.start(\'' + w + '\')">Iniciar treino ▸</button>') : '<button class="btn white" onclick="A.go(\'train\')">Treino extra</button>') + '</div></div></div>' +
-      '<div class="pbsay" onclick="A.chat()"><div class="av sm"></div><div class="grow"><b>PB</b>' + esc(Y.pbLine(c)) + '</div><span class="mut" style="font-size:18px">💬</span></div>' +
-      seasonCard(c) +
-      (c.examAvail ? '<div class="sys gold" onclick="A.exam(\'' + c.examAvail + '\')"><b>[EXAME DE RANK]</b>Você atingiu o nível para o Rank ' + c.examAvail + '. Toque para ver o Exame ›</div>' : '') +
-      examBanner(c) +
-      (Y.pendingChests().length ? '<div class="sys gold" onclick="A.chests()"><b>[RECOMPENSA]</b>🎁 ' + Y.pendingChests().length + ' baú(s) de nível para abrir ›</div>' : '') +
-      '<div class="sec">Semana <small>' + P.streak() + ' 🔥 sequência</small></div><div class="week">' + week + '</div>' +
-      '<div class="sec">Missão diária <small>' + m.done + '/' + m.total + ' · +50 XP</small></div><div class="card" style="margin-top:0">' +
-      m.items.map(i => '<div class="q ' + (i.ok ? 'ok' : '') + '" onclick="A.quest(\'' + i.id + '\')"><div class="ck">' + (i.ok ? '✓' : '') + '</div><span class="lbl">' + esc(i.label) + '</span><em>' + esc(i.info) + '</em></div>').join('') +
-      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(m.pct * 100) + '%"></i></div></div>' +
-      sideCard(c) +
-      '<div class="sec">Status <small onclick="A.go(\'pb\')">ver tudo ›</small></div><div class="card stat" style="margin-top:0">' +
-      '<div class="ring" style="background:conic-gradient(var(--ac) ' + pct + '%,var(--line) 0)"><div>NÍVEL<b>' + c.level + '</b>' + c.rank.letter + (c.rank.div ? ' · ' + c.rank.div : '') + '</div></div>' +
-      '<div class="bubs"><div class="bub">XP<b>' + c.into + '/' + c.need + '</b></div><div class="bub">Sequência<b>' + P.streak() + ' 🔥</b></div>' +
-      '<div class="bub">Poções<b>' + P.potionsLeft() + ' 🧪</b></div><div class="bub">Recordes<b>' + c.prs.length + ' 🏆</b></div></div></div>' +
-      '</div>';
+    const n = Z.current(), streak = '<span class="streak">' + ic('flame') + P.streak() + '</span>';
+    let head, extra = '';
+    if (!n) {
+      const th = Z.theme(1);
+      head = '<div class="sw-h" onclick="A.season()" style="--sc:' + th.c + '"><div class="grow"><div class="hud sw-k">EM BREVE · ' + esc(Z.seasonName(1)) + '</div><div class="mut" style="font-size:12px">Começa ' + fdate(Z.startOf(1)) + '. Ver o passe ›</div></div>' + streak + '</div>';
+    } else {
+      const th = Z.theme(n), p = Z.pass(n, c), wk = Z.weekOf(n, k), b = Z.bossOf(n);
+      head = '<div class="sw-h" onclick="A.season()" style="--sc:' + th.c + '"><div class="grow"><div class="hud sw-k">TEMPORADA ' + n + ' · SEMANA ' + Math.min(wk, 8) + '/8</div><b class="sw-n">' + esc(th.name) + '</b></div>' +
+        '<div class="sw-t"><b>' + p.tier + '</b><small>/30</small></div>' + streak + '</div>' +
+        '<div class="bar sw-bar" style="--sc:' + th.c + '"><i style="width:' + Math.round(p.into / p.need * 100) + '%"></i></div>';
+      extra = b.open ? '<div class="bossline" onclick="A.season()">' + b.icon + ' <b>BOSS: ' + esc(b.name) + '</b> · ' + esc(b.exName) + (b.target ? ' · alvo ' + fmt(b.target) + ' kg (1RM est.)' : '') + ' ›</div>'
+        : b.win && k <= b.to ? '<div class="bossline">' + b.icon + ' <b>BOSS DERROTADO</b> · +' + Z.BOSS_XP + ' XP</div>' : '';
+    }
+    return '<div class="card sw">' + head + '<div class="week">' + week + '</div>' + extra + '</div>';
   }
   function estMin(w) { return Math.round(D.WORKOUTS[w].ex.reduce((a, e) => a + e.sets * (e.rest + 45), 0) / 60 / 5) * 5; }
 
@@ -536,14 +586,6 @@
     const n = Z.current(), b = Z.bossOf(n), p = Z.pass(n, lastC || P.compute());
     return Z.seasonName(n) + ', semana ' + Z.weekOf(n, P.today()) + ' de 8 (semana 8 = deload + Boss). Passe: marco ' + p.tier + '/30. Boss: ' + b.name + ' (' + b.exName + ')' + (b.target ? ', alvo 1RM estimado ' + b.target + ' kg' : ', alvo ainda não definido') + (b.win ? ', DERROTADO' : b.open ? ', janela aberta até ' + b.to : '') + '.';
   }
-  function seasonCard(c) {
-    const n = Z.current();
-    if (!n) return '<div class="seas" onclick="A.season()" style="--sc:' + Z.theme(1).c + ';--sc2:' + Z.theme(1).c2 + '"><div class="hud" style="font-size:11px;opacity:.8">EM BREVE</div><b>' + esc(Z.seasonName(1)) + '</b><span class="mut" style="font-size:12px">Começa ' + fdate(Z.startOf(1)) + '. Toque para ver o passe ›</span></div>';
-    const th = Z.theme(n), p = Z.pass(n, c), wk = Z.weekOf(n, P.today()), b = Z.bossOf(n);
-    return '<div class="seas" onclick="A.season()" style="--sc:' + th.c + ';--sc2:' + th.c2 + '"><div class="row"><div class="grow"><div class="hud" style="font-size:11px;opacity:.85">TEMPORADA ' + n + ' · SEMANA ' + Math.min(wk, 8) + '/8</div><b>' + esc(th.name) + '</b></div><div class="center"><div class="big" style="font-size:26px">' + p.tier + '</div><div class="mut" style="font-size:10px">/30 marcos</div></div></div>' +
-      '<div class="bar" style="margin-top:8px"><i style="width:' + Math.round(p.into / p.need * 100) + '%;background:var(--sc)"></i></div>' +
-      (b.open ? '<div class="bossline">' + b.icon + ' <b>BOSS: ' + esc(b.name) + '</b> · ' + esc(b.exName) + (b.target ? ' · alvo ' + fmt(b.target) + ' kg (1RM est.)' : '') + ' ›</div>' : b.win && P.today() <= b.to ? '<div class="bossline">' + b.icon + ' <b>BOSS DERROTADO</b> · +' + Z.BOSS_XP + ' XP</div>' : '') + '</div>';
-  }
   function bossCard(b) {
     const st = b.win ? '<div class="sys" style="margin-top:10px"><b>[DERROTADO]</b>' + fdate(b.win.k) + ': ' + fmt(b.win.w) + ' kg × ' + b.win.r + ' (1RM est. ' + fmt(b.win.e) + ' kg). +' + Z.BOSS_XP + ' XP.</div>'
       : b.lost ? '<div class="sys red" style="margin-top:10px"><b>[O BOSS ESCAPOU]</b>A janela fechou em ' + fdate(b.to) + '. Na próxima temporada tem outro.</div>'
@@ -735,7 +777,7 @@
     calView: v => { ui.calView = v; render(); }, calMove: n => { const [y, m] = ui.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ui.calMonth = P.dk(d).slice(0, 7); render(); },
     calOpen: mk => { ui.calMonth = mk; ui.calView = 'mes'; render(); }, dayDetail,
     editDay: k => { close(); ui.logDay = k; go('log'); },
-    deload, liftMedals, sleepHM, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
+    deload, liftMedals, sleepHM, nutToggle: () => { ui.nutOpen = !ui.nutOpen; render(); }, season, collection, seasonReport, setFrame: id => { Z.ensure().frame = id || null; P.save(); render(); collection(); }, setEmblem: id => { Z.ensure().emblem = id || null; P.save(); render(); collection(); },
     phase, phaseSet, phaseAuto, phaseUndo, phaseDismiss, settings, saveSettings, setAvatar, delAvatar, loads, setLoad, reminders, addRem, delRem, bell, rules, backup, exportJSON, exportCSV, importJSON, reset, quest,
     toastInfo: t => toast(t, '', '[INFO]'),
     account, doAuth, signOut: () => { if (confirm('Sair da conta? Os dados continuam neste aparelho.')) { CL.signOut(); close(); render(); } }, syncNow: () => sync(true),
