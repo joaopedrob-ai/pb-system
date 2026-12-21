@@ -257,14 +257,14 @@
     const pen = P.penaltyFor(k), lines = [];
     if (pen && !pen.done) lines.push('Ei… ontem você faltou. Bora cumprir a penalidade hoje? Eu vou junto.');
     if (c.examAvail) lines.push('Sinto um poder novo… o Exame de Rank ' + c.examAvail + ' está liberado! Vai encarar?');
-    if (pendingChests().length) lines.push('Tem baú fechado esperando por você na minha aba! 🎁');
-    if (w && !P.trainedOn(k) && h >= 17) lines.push('Já é noite. A dungeon ' + D.WORKOUTS[w].name + ' não vai se limpar sozinha. 🔥');
-    if (h >= 16 && P.water(k) < S().settings.water / 2) lines.push('Você bebeu pouca água hoje. Dragão desidratado não cospe fogo. 💧');
+    if (pendingChests().length) lines.push('Tem baú fechado esperando por você na minha aba!');
+    if (w && !P.trainedOn(k) && h >= 17) lines.push('Já é noite. A dungeon ' + D.WORKOUTS[w].name + ' não vai se limpar sozinha.');
+    if (h >= 16 && P.water(k) < S().settings.water / 2) lines.push('Você bebeu pouca água hoje. Dragão desidratado não cospe fogo.');
     if (c.need - c.into <= 300) lines.push('Faltam só ' + (c.need - c.into) + ' XP pro próximo nível. Tô sentindo!');
     if (st >= 3) lines.push(st + ' treinos seguidos. Isso é disciplina de caçador de verdade.');
-    if (m.full) lines.push('Missão diária completa. Orgulho define. 🐉');
+    if (m.full) lines.push('Missão diária completa. Orgulho define.');
     if (!w) lines.push('Hoje é descanso. Músculo cresce na recuperação — come bem e dorme cedo.');
-    lines.push('Cada série conta. Bora subir de nível juntos.', 'Foco no progresso, não na perfeição.', 'Eu cuido do XP, você cuida da execução. 💪');
+    lines.push('Cada série conta. Bora subir de nível juntos.', 'Foco no progresso, não na perfeição.', 'Eu cuido do XP, você cuida da execução.');
     return lines[0] && lines.length > 3 ? lines[0] : lines[hash(k + h) % lines.length];
   }
 
