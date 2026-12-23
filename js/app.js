@@ -378,7 +378,16 @@
         '<button class="go" onclick="A.check(' + i + ',' + j + ')">✓</button></div>'; }).join('') +
       '<div class="row" style="margin-top:8px;gap:6px"><button class="chip" onclick="A.addSet(' + i + ')">+ série</button>' + (e.log.length > 1 ? '<button class="chip" onclick="A.delSet(' + i + ')">− série</button>' : '') + '<span class="grow"></span><button class="chip" onclick="A.timer(' + e.rest + ')">' + ic('timer') + ' ' + e.rest + 's</button></div></div>';
   }
-  function setv(i, j, f, v) { const l = S().active.ex[i].log[j]; l[f] = f === 'r' ? (parseInt(v) || '') : (num(v) == null ? '' : num(v)); P.save(); }
+  function setv(i, j, f, v) {
+    const log = S().active.ex[i].log, l = log[j];
+    l[f] = f === 'r' ? (parseInt(v) || '') : (num(v) == null ? '' : num(v));
+    // Séries válidas usam sempre a mesma carga: o peso vai para as outras válidas ainda não feitas.
+    if (f === 'w' && !l.warm) {
+      const rows = document.querySelectorAll('#ex' + i + ' .set');
+      log.forEach((x, k) => { if (k !== j && !x.warm && !x.done) { x.w = l.w; const inp = rows[k] && rows[k].querySelector('input'); if (inp) inp.value = fmt(num(x.w)); } });
+    }
+    P.save();
+  }
   function check(i, j) {
     audio();
     const a = S().active, e = a.ex[i], l = e.log[j];
